@@ -1,0 +1,112 @@
+name: Bug Report
+description: Report a bug with the mod
+title: "[Bug] "
+labels: ["bug"]
+
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Old 3DS / 2DS
+        - New 3DS / 2DS
+        - Azahar
+        - Citra
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: Game Region
+      options:
+        - USA
+        - EUR
+        - JPN
+        - KOR
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game-icon
+    attributes:
+      label: Game Icon
+      description: Which icon appears on your HOME Menu?
+      options:
+        - 🟢 Green Icon (Original New Leaf)
+        - ⚪ White Icon (Welcome amiibo)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: welcome-amiibo
+    attributes:
+      label: Welcome amiibo
+      description: Does your title screen display Welcome amiibo?
+      options:
+        - "Yes"
+        - "No"
+        - "Unsure"
+    validations:
+      required: true
+
+  - type: input
+    id: game-version
+    attributes:
+      label: Game Version
+      description: Enter the version displayed on the title screen.
+      placeholder: "1.5"
+    validations:
+      required: true
+
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod Version
+      placeholder: "0.1.0 or nightly commit"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      placeholder: Describe what happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      placeholder: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other Installed Mods or Plugins
+      description: List any other active mods, cheats or plugins.
+      placeholder: "None"
+    validations:
+      required: true
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots, Videos or Crash Dumps
+      description: Attach any relevant files here.
