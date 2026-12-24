@@ -12,12 +12,12 @@ Each enabled screen gets an extra draw between game updates when the hardware ke
 
 Use the active game revision, including its update. The original edition requires its Welcome amiibo update. The separately sold Welcome amiibo edition uses a different title ID.
 
-| Region | Original with update | Welcome amiibo base | Welcome amiibo update |
-| --- | :---: | :---: | :---: |
-| USA | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086300"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000000198E00"> | <img src="resources/white.png" width="16" alt="Unmatched" title="Unmatched"> |
-| Europe | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086400"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000000198F00"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000E00198F00"> |
-| Japan | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086200"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000000198D00"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000E00198D00"> |
-| Korea | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086500"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000000199000"> | <img src="resources/green.png" width="16" alt="Matched" title="0004000E00199000"> |
+| Region | Original | Welcome amiibo |
+| --- | :---: | :---: |
+| USA | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086300"> | <img src="resources/white.png" width="16" alt="Unmatched" title="0004000000198E00"> |
+| Europe | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086400"> | <img src="resources/white.png" width="16" alt="Unmatched" title="0004000000198F00"> |
+| Japan | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086200"> | <img src="resources/white.png" width="16" alt="Unmatched" title="0004000000198D00"> |
+| Korea | <img src="resources/green.png" width="16" alt="Matched" title="0004000000086500"> | <img src="resources/white.png" width="16" alt="Unmatched" title="0004000000199000"> |
 
 Green indicates a matching build. White indicates no matching build.
 
