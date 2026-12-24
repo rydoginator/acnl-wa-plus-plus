@@ -343,15 +343,6 @@ def package(name, files, personal):
     with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:
         for path, content in sorted(files.items()):
             bundle.writestr(path, content)
-        bundle.write(ROOT / "README.md", "README.md")
-        bundle.write(ROOT / "LICENSE", "LICENSE")
-        for notice in sorted((ROOT / "notices").iterdir()):
-            if notice.is_file():
-                bundle.write(notice, f"notices/{notice.name}")
-        for image in ("green.png", "white.png", "azahar_user.png"):
-            path = ROOT / "resources" / image
-            if path.is_file():
-                bundle.write(path, f"resources/{image}")
     print(archive.relative_to(ROOT), flush=True)
 
 
