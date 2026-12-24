@@ -251,7 +251,7 @@ def find_asset(name):
         if path.is_file():
             return path
     if name == CHAIR:
-        # Older personal builds staged the chair inside a per-title RomFS.
+        # Older builds staged the chair inside a per-title RomFS.
         # Only accept the known archive here, never an arbitrary cached override.
         for path in sorted((ROOT / "build").glob(f"**/romfs/{CHAIR}")):
             if not path.is_file() or path.stat().st_size != 0x38A0:
@@ -331,8 +331,8 @@ def install_files(title, patch, assets):
     return files
 
 
-def package(name, files, personal):
-    output = ROOT / "dist" / ("personal" if personal else "release")
+def package(name, files):
+    output = ROOT / "dist" / "release"
     output.mkdir(parents=True, exist_ok=True)
     if name != "all-regions":
         for path, content in files.items():
@@ -401,7 +401,7 @@ def main():
         entries = install_files(title, patch, assets)
         require(files.keys().isdisjoint(entries), f"Duplicate install path for {title}")
         files.update(entries)
-    package("all-regions" if options.all_regions else names[0], files, bool(assets))
+    package("all-regions" if options.all_regions else names[0], files)
 
 
 if __name__ == "__main__":

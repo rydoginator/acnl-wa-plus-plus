@@ -76,7 +76,7 @@ python build.py --all-regions
 
 `--all-regions` creates one ZIP for all supported regions. Drag `luma` to the SD card root or `load` to the Azahar user folder.
 
-The builder automatically includes local `romfs/Fg/Bcres/Flowers.bin` and `romfs/Sound/FroggyChair.bcwar` in both folders. Builds with local assets go to `dist/personal/`. Keep them private. Use `--ips-only` for a patch-only ZIP in `dist/release/`.
+All builds go to `dist/release/`. The builder automatically includes `romfs/Fg/Bcres/Flowers.bin` and `romfs/Sound/FroggyChair.bcwar` in both folders when available. Use `--ips-only` for a patch-only ZIP.
 
 For an individual build, copy the TID for your region and edition from the [title ID table](#choose-your-build). The original edition accepts either its game TID or its update TID. For the separately sold Welcome amiibo edition, use the update TID if you installed the update. The ZIP uses the game TID for both install paths.
 
@@ -170,4 +170,4 @@ The build uses `romfs/Fg/Bcres/Flowers.bin` for shared flower models, textures a
 
 Only flowers using a 3D model can rotate. Switching the option off restores the native orientation and disables grabbing. Saved angles return when the 3D models load again.
 
-The installer backs up matching legacy overrides. For manual upgrades, move only the previously generated Season00 through Season22 overrides out of the mod folder first. Keep the generated pack private.
+The installer backs up matching legacy overrides. For manual upgrades, move only the previously generated Season00 through Season22 overrides out of the mod folder first.
