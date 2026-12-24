@@ -24,12 +24,12 @@ Green indicates a matching build. White indicates no matching build.
 <details>
 <summary>Show title IDs (TIDs) for individual builds</summary>
 
-| Region | Original | Welcome amiibo base 
-| --- | --- | --- | --- |
+| Region | Original | Welcome amiibo |
+| --- | --- | --- |
 | USA | `0004000000086300` | `0004000000198E00` |
-| Europe | `0004000000086400` | `0004000000198F00` | 
-| Japan | `0004000000086200` | `0004000000198D00` | 
-| Korea | `0004000000086500` | `0004000000199000` | 
+| Europe | `0004000000086400` | `0004000000198F00` |
+| Japan | `0004000000086200` | `0004000000198D00` |
+| Korea | `0004000000086500` | `0004000000199000` |
 
 </details>
 
