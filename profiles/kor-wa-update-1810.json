@@ -1,0 +1,1966 @@
+{
+  "title": "0004000E00199000",
+  "version": "1810",
+  "sha": "5a499c731a2605a1afc7f07d3e35905aa552e966205b4ffa86dc02d21147c2a7",
+  "layout": {
+    "text": 7568304,
+    "ro": 8617984,
+    "data": 9691136,
+    "end": 9942888,
+    "limit": 11474580,
+    "header": "895e9eb9157002184775632b444956fa9499a3898608f56b6db81e0034720860"
+  },
+  "sites": {
+    "deviceAddress": 1323452,
+    "bankVramFirst": 6879908,
+    "bankVramSecond": 6880324,
+    "vramCreate": 5659816,
+    "makeChildHeap": 3108272,
+    "normalHeapBytes": 1168040,
+    "heapInitRoot": 1259148,
+    "createRootHeap": 1258760,
+    "treeLock": 1270880,
+    "treeUnlock": 1281328,
+    "vramA": 6381864,
+    "vramB": 6381884,
+    "npcStepCall": 5740504,
+    "npcStep": 6347796,
+    "villagerDraw": 6491620,
+    "releaseButton": 5375640,
+    "setupActorCall": 5693236,
+    "forwardFloorToggle": 7747440,
+    "forwardTopToggle": 7747608,
+    "contactFirstToggle": 5111552,
+    "contactTopToggle": 5111608,
+    "contactFloorToggle": 5111664,
+    "stopPowerProbe": 5119576,
+    "speakerLoad": 3346264,
+    "speakerStop": 3346156,
+    "speakerPlay": 3346228,
+    "speakerPlayCall": 6893664,
+    "seatFront": 5128072,
+    "seatLeft": 5127520,
+    "seatLeftSpan": 5127880,
+    "seatRight": 5128268,
+    "seatRightEdge": 5128484,
+    "fieldAreaCall": 5886212,
+    "seatLanding": 5115232,
+    "bedEntry": 6487392,
+    "actorPoolCall": 6879456,
+    "bedFloorCall": 6487488,
+    "forwardSwitch": 7747192,
+    "pattern0": 6888996,
+    "pattern1": 6889120,
+    "pattern2": 5724480,
+    "pattern3": 5724560,
+    "pattern4": 5724588,
+    "pattern5": 5724688,
+    "pattern6": 1463568,
+    "designRows": 2461568,
+    "designAccess": 2464104,
+    "styleAccess": 2467760,
+    "designCheck": 2464176,
+    "designPlace": 6891660,
+    "designCreate0": 2464432,
+    "designCreate1": 2467184,
+    "designCreate2": 2463068,
+    "designCreate3": 2467320,
+    "designCreate4": 2465976,
+    "designGround": 2461920,
+    "pocketGround": 1682988,
+    "groundUnit": 5863460,
+    "groundLoad": 5884980,
+    "groundOp": 5892472,
+    "dropMenu": 1687460,
+    "dropArea": 7773012,
+    "writeCell": 3131972,
+    "pickupArea": 6779804,
+    "netProcess": 6382944,
+    "campDropRoom": 5885084,
+    "campDropShop": 5885164,
+    "campDropScan": 6877472,
+    "pickupCell": 6683700,
+    "plantMenu": 1685740,
+    "plantCheck": 1684984,
+    "plantGround": 1682664,
+    "noDeviceInit": 1168844,
+    "roLoad": 3455040,
+    "gameHeaps": 1165760,
+    "visitMessage": 1577988,
+    "generalCreate": 2070388,
+    "generalArgs": 2852068,
+    "claimModelBank": 2176920,
+    "returnModelBank": 2177224,
+    "loadItemResource": 5460552,
+    "itemLighting": 5459288,
+    "resolveLighting": 4871932,
+    "visitorRejection": 6808128,
+    "enqueueVisit": 6437672,
+    "netHost": 3192788,
+    "localNumber": 3170108,
+    "designRestricted": 7382916,
+    "appMemoryLimit": 1168208,
+    "appMemoryUsed": 1168224,
+    "chairSitLookup": 6882288,
+    "chairStandLookup": 6883140,
+    "blockedRoom": 5978136,
+    "blockedEntry": 5978140,
+    "motionFloorCall": 5724712,
+    "removalShop": 5702252,
+    "shopForeground": 5721076,
+    "speakerRequest": 1624388,
+    "speakerRelease": 1623872,
+    "fieldGain": 2871524,
+    "mixLiteral": 5777300,
+    "orgelPlay": 3347236,
+    "orgelBaseId": 3348304,
+    "orderActorTalk": 5419484,
+    "clearTalkItems": 6891760,
+    "talkItemLiteral": 6885468,
+    "actorTalkItem": 7668628,
+    "copyTalkItem": 3131616,
+    "fieldProcLiteral": 5884840,
+    "areaContains": 5848392,
+    "cameraLiteral": 5832704,
+    "cameraSphere": 7617724,
+    "requestPower": 5727568,
+    "bankHeapCall": 6879628,
+    "tvHeapsGate": 3418708,
+    "tvCommon": 3418996,
+    "tvNext": 3419048,
+    "tvFirstAudio": 3419104,
+    "tvSecondAudio": 3419160,
+    "tvNewProgram": 3419924,
+    "tvSoundManager": 7758276,
+    "tvUnload": 3421628,
+    "audioHeapCtor": 1231552,
+    "cancelSoundRequest": 1303648,
+    "stereoPosition": 6893528,
+    "stereoUpdate": 6893544,
+    "stereoAbsent": 6893572,
+    "listenerPosition": 6031636,
+    "soundLoaded": 7455424,
+    "prepareGyroid": 2586308,
+    "commandStage": 5142392,
+    "actorCommand": 5142332,
+    "instrumentNote": 3324900,
+    "instrumentNoteBody": 3324908,
+    "prepareInstrument": 3324752,
+    "actorTransition": 5139944,
+    "worldToUnit": 3239780,
+    "switchProbe": 7747284,
+    "switchBottom": 7747332,
+    "switchTop": 7747500,
+    "releaseSwitch": 7741876,
+    "gyroidCall": 5144056,
+    "gyroidKind": 5708096,
+    "gyroidStage": 1562752,
+    "gyroidLookup": 1562780,
+    "stateStage": 5142588,
+    "stateLookup": 5142616,
+    "stateRepeatLookup": 5142696,
+    "musicInit": 6876528,
+    "musicCalc": 6893452,
+    "musicStop": 6893084,
+    "musicLoad": 6893940,
+    "musicExit": 6883508,
+    "createRoomMusic": 5817148,
+    "initializeRoomMusic": 5817108,
+    "createMusicInstance": 3282076,
+    "audioMessage": 1624052,
+    "ejectCleanupCall": 5124792,
+    "stereoClockCall": 5119596,
+    "playPowerProbe": 5113388,
+    "stopStereoVoice": 1623784,
+    "stereoCommand": 5142904,
+    "stereoRecord": 2112032,
+    "storeStereoSelection": 1526932,
+    "makeSongItem": 7056724,
+    "writeStereoItems": 1527012,
+    "menuStereoItems": 5114344,
+    "powerStereoItems": 1617468,
+    "playStereoItems": 1617988,
+    "queueStereoItems": 1619320,
+    "resetStereoItems": 1621088,
+    "stopStereoItems": 1621888,
+    "nextStereoItems": 1622104,
+    "resumeStereoItems": 1622696,
+    "changeStereoItems": 1623016,
+    "clearStereoItems": 1623892,
+    "menuSongLibrary": 5113688,
+    "powerSongLibrary": 1614728,
+    "playSongLibrary": 1618376,
+    "changeSongLibrary": 1620252,
+    "menuSongStage": 5113552,
+    "menuWriteStage": 5114168,
+    "powerSongStage": 1617424,
+    "stopSongStage": 1621844,
+    "songKind": 3132236,
+    "songIndex": 3144216,
+    "audioTalkState": 1613668,
+    "audioPowerRoom": 1614360,
+    "talkDispatch": 1464488,
+    "changeFurnitureState": 5138652,
+    "talkActor": 5418860,
+    "endTalk": 5420180,
+    "checkOrder": 3239564,
+    "stringBuffer": 3179032,
+    "itemName": 3222332,
+    "savePlayer": 3127428,
+    "moduleRequest": 6963076,
+    "buildStage": 5979452,
+    "loadStageCro": 7013928,
+    "unloadStageCro": 7014028,
+    "stageFileRead": 6963908,
+    "netHeapCtor": 1048713,
+    "sceneAnimCall": 6362348,
+    "animBankCall": 7224900,
+    "sceneAnimRelease": 6361556,
+    "audioFileLookup": 1309292,
+    "audioStreamLookup": 1315120,
+    "waveInfoLookup": 1309200,
+    "stageAudioBusy": 7758720,
+    "soundHeapCtor": 1255456,
+    "soundHeapCreate": 1255392,
+    "soundHeapDtor": 5061748,
+    "expAllocate": 5625144,
+    "expFree": 5624132,
+    "soundRequestCtor": 1216216,
+    "soundRequest": 3280684,
+    "soundRequestDtor": 1303756,
+    "soundFileAddress": 7590296,
+    "itemTableStage": 6358528,
+    "maxHeapAllocation": 7656496,
+    "gardenSave": 3126112,
+    "saveCommitCall": 1917232,
+    "startGrip": 6646484,
+    "freeRoamInput": 6655180,
+    "managerCapacityCall": 6879440,
+    "modelMatrixCall": 5700488,
+    "outdoorMatrixCall": 2069484,
+    "campMatrix": 5427096,
+    "drawScaleCall": 5694484,
+    "menuReturnCall": 1699376,
+    "nativeDisplay": 1703996,
+    "displaySearchCall": 1704088,
+    "displayCreateCall": 1704172,
+    "displayDebitCall": 1704200,
+    "playerActionCall": 6655204,
+    "actionProbeCall": 6806892,
+    "stopProcess": 5372492,
+    "destroyCall": 5370792,
+    "trigButton": 5375712,
+    "holdButton": 3164660,
+    "contactGeometry": 5717876,
+    "actionTableLoad": 6630472,
+    "reloadPocketIcon": 2546408,
+    "factoryAccepts": 7632564,
+    "pullSoundCall": 5704548,
+    "turnStateCall": 5706792,
+    "turnGateCall": 5696604,
+    "actorTiles": 7664644,
+    "pickupCredit": 6612108,
+    "pickupActionCall": 6779588,
+    "pickupActorCenter": 7669580,
+    "removeActor": 5112952,
+    "pushGateCall": 5110588,
+    "motionGateCall": 5723180,
+    "grabStageCall": 5110532,
+    "contactStageCall": 5112588,
+    "contactTableLoad": 5719464,
+    "playerGrab": 6723276,
+    "itemParam": 5459628,
+    "wallItem": 7632140,
+    "emptyDresser": 7791024,
+    "swapDresser": 7126292,
+    "appearReadyCall": 5703768,
+    "slideSoundCall": 5705004,
+    "sharedSound": 5775168,
+    "triggerA": 5375784,
+    "localPlayerCall": 6883560,
+    "appendPocketRow": 1688484,
+    "pocketActionGate": 1699300,
+    "pocketItemCall": 1685444,
+    "pocketLockCall": 1685460,
+    "fieldScan": 6877344,
+    "managerCalc": 6893216,
+    "netType": 3170084,
+    "multiPlayer": 3148532,
+    "findUnit": 5863096,
+    "playerTile": 6027704,
+    "placeFloorCall": 6889148,
+    "musicPredicate": 6891032,
+    "unitAttribute": 3233612,
+    "emptyFg": 3132140,
+    "maxFurniture": 5977072,
+    "soundCapacityCall": 6361280,
+    "moveInit": 6371932,
+    "moveMask": 6371544,
+    "moveTest": 6372316,
+    "moveHit": 7720764,
+    "showTelop": 6336416,
+    "unitReach": 6884596,
+    "fieldFg": 3140848,
+    "outdoorReach": 6369840,
+    "jumpBlock": 7674968,
+    "flatUnit": 7719844,
+    "checkPlace": 6888564,
+    "lockedSpot": 5896136,
+    "makeFootprint": 5144664,
+    "unitCount": 7620444,
+    "unitOffset": 7620476,
+    "canDisplay": 1463368,
+    "groundCenter": 6971148,
+    "saving": 1205588,
+    "getInfo": 5979572,
+    "pickupSound": 6606728,
+    "pickupSoundCell": 6606800,
+    "npcRoute": 5354556,
+    "npcStand": 5366076,
+    "npcWalkable": 5354484,
+    "npcFindFree": 5353452,
+    "lampColor": 5699628,
+    "lampFade": 6982144,
+    "structureSlot": 9737920,
+    "rotateOffset": 5673828,
+    "furnitureOrigin": 5714720,
+    "surfaceKind": 7632612,
+    "tableParent": 5705396,
+    "tableRegister": 5697344,
+    "bindTop": 5705320,
+    "registerTop": 5697236,
+    "throwSurface": 5900544,
+    "upperRange": 9732932,
+    "handItemEmpty": 6604496,
+    "campShift": 5827656,
+    "queuedLoose": 5871164,
+    "objectPosition": 5872288,
+    "markLoose": 5870824,
+    "clearLoose": 5875428,
+    "searchFurniture": 6881584,
+    "createLoose": 5884844,
+    "removeLoose": 5888076,
+    "surfaceManager": 6887080,
+    "surfaceStage": 6887096,
+    "surfaceCheck": 6888208,
+    "actorSurface": 5714812,
+    "looseSurface": 5827624,
+    "searchSurface": 6881808,
+    "dropSurfaceStage": 5863256,
+    "dropSurfaceUnit": 5863316,
+    "playerStep": 6613872,
+    "playerStepAlt": 6613980,
+    "collisionParam": 5457696,
+    "meshVisible": 4889228,
+    "setModelColor": 5183156,
+    "previewBind": 2068776,
+    "previewDraw": 2069328,
+    "previewEnd": 2069232,
+    "createModel": 5176420,
+    "updateModel": 5162948,
+    "initModel": 5162976,
+    "modelMeshes": 5175844,
+    "roomStateSend": 5142708,
+    "tvResource": 6883688,
+    "playerMotion": 6868116,
+    "flowerIdle": 6606336,
+    "flowerMotionEnd": 7379392,
+    "playerStickCall": 6867492,
+    "linearInitCall": 1166696,
+    "deviceStart": 1312380,
+    "fieldObject": 5880300,
+    "flowerKind": 7769176,
+    "fieldMatrix": 5831944,
+    "alignedFreeBlock": 7657160,
+    "drawScenes": 10232004,
+    "factory": 6878764,
+    "fsSession": 3438560,
+    "fsMount": 8198360,
+    "reloadFn": 1809336,
+    "visitResume": 6447656,
+    "pocketResume": 1688488,
+    "startup": 1166520,
+    "heapBudget": 1166832,
+    "arenaBudget": 1169076,
+    "resourceQuery": 1168220,
+    "resourceSvc": 1168280,
+    "touchPane": 5085112,
+    "censusBegin": 6092360,
+    "censusEnd": 6098168,
+    "tabGate": 2848096,
+    "menuCount": 2930636,
+    "menuSkip": 2930644,
+    "menuAfter": 2930704,
+    "menuTitle": 2929996,
+    "menuRow": 2932380,
+    "menuTick": 2092784,
+    "oldTitle": 2930132,
+    "oldRow": 2930848,
+    "scrollStep": 2726924,
+    "fwSize": 1166080,
+    "fwInit": 1166092,
+    "construct": 1167688,
+    "vsync": 8060092,
+    "frameStep": 5554552,
+    "drawStep": 5554568,
+    "inputStep": 2420560,
+    "input": 6086496,
+    "layoutEntry": 5672876,
+    "showEntry": 2062152,
+    "viewCall": 6875260,
+    "view": 6872656,
+    "bareCall": 4772664,
+    "palette1": 4772736,
+    "palette2": 4773156,
+    "plain": 1368676,
+    "header": 1368732,
+    "fgHeap": 5880256,
+    "heapAlloc": 3241748,
+    "flowerCall": 5831252,
+    "flowerMaterial": 5831300,
+    "fgModel": 5869480,
+    "fwPointer": 9746900,
+    "scenePointer": 9731560,
+    "capacities": 8922476,
+    "menuRoot": 9983232,
+    "fsFlags": 9741452,
+    "stringTable": 9793236,
+    "croLoad0": 1238564,
+    "croLoad1": 1271616,
+    "croLoad2": 1304936,
+    "croLoad3": 3454948,
+    "imports": 1376748,
+    "seasonRead": 5870292,
+    "gfxRead": 5150792,
+    "splitAlloc": 5676564,
+    "splitInit": 1233844,
+    "splitLoad": 5675992,
+    "splitDtor": 1296884
+  },
+  "hooks": [
+    {
+      "site": "waveInfoLookup",
+      "addr": 1309200,
+      "op": 3942646116,
+      "original": 1310632,
+      "gateway": 11606240
+    },
+    {
+      "site": "audioFileLookup",
+      "addr": 1309292,
+      "op": 3942648132,
+      "original": 1318788,
+      "gateway": 11606244
+    },
+    {
+      "site": "audioStreamLookup",
+      "addr": 1315120,
+      "op": 3942646675,
+      "original": 1318788,
+      "gateway": 11606248
+    },
+    {
+      "site": "linearInitCall",
+      "addr": 1166696,
+      "op": 3942646161,
+      "original": 1168308,
+      "gateway": 11606252
+    },
+    {
+      "site": "talkDispatch",
+      "addr": 1464488,
+      "op": 3778019123,
+      "original": 11606668,
+      "gateway": 11606256
+    },
+    {
+      "site": "writeStereoItems",
+      "addr": 1527012,
+      "op": 3944091502,
+      "original": 7309988,
+      "gateway": 11606260
+    },
+    {
+      "site": "gyroidStage",
+      "addr": 1562752,
+      "op": 3943032582,
+      "original": 3110048,
+      "gateway": 11606264
+    },
+    {
+      "site": "gyroidLookup",
+      "addr": 1562780,
+      "op": 3943541514,
+      "original": 5145804,
+      "gateway": 11606268
+    },
+    {
+      "site": "audioPowerRoom",
+      "addr": 1614360,
+      "op": 3943738937,
+      "original": 5987076,
+      "gateway": 11606272
+    },
+    {
+      "site": "powerSongLibrary",
+      "addr": 1614728,
+      "op": 3944068204,
+      "original": 7304512,
+      "gateway": 11606276
+    },
+    {
+      "site": "powerSongStage",
+      "addr": 1617424,
+      "op": 3943018914,
+      "original": 3110048,
+      "gateway": 11606280
+    },
+    {
+      "site": "powerStereoItems",
+      "addr": 1617468,
+      "op": 3944068888,
+      "original": 7309988,
+      "gateway": 11606284
+    },
+    {
+      "site": "playStereoItems",
+      "addr": 1617988,
+      "op": 3944068758,
+      "original": 7309988,
+      "gateway": 11606288
+    },
+    {
+      "site": "playSongLibrary",
+      "addr": 1618376,
+      "op": 3944067292,
+      "original": 7304512,
+      "gateway": 11606292
+    },
+    {
+      "site": "queueStereoItems",
+      "addr": 1619320,
+      "op": 3944068425,
+      "original": 7309988,
+      "gateway": 11606296
+    },
+    {
+      "site": "changeSongLibrary",
+      "addr": 1620252,
+      "op": 3944066823,
+      "original": 7304512,
+      "gateway": 11606300
+    },
+    {
+      "site": "resetStereoItems",
+      "addr": 1621088,
+      "op": 3944067983,
+      "original": 7309988,
+      "gateway": 11606304
+    },
+    {
+      "site": "stopSongStage",
+      "addr": 1621844,
+      "op": 3943017809,
+      "original": 3110048,
+      "gateway": 11606308
+    },
+    {
+      "site": "stopStereoItems",
+      "addr": 1621888,
+      "op": 3944067783,
+      "original": 7309988,
+      "gateway": 11606312
+    },
+    {
+      "site": "nextStereoItems",
+      "addr": 1622104,
+      "op": 3944067729,
+      "original": 7309988,
+      "gateway": 11606316
+    },
+    {
+      "site": "resumeStereoItems",
+      "addr": 1622696,
+      "op": 3944067581,
+      "original": 7309988,
+      "gateway": 11606320
+    },
+    {
+      "site": "changeStereoItems",
+      "addr": 1623016,
+      "op": 3944067501,
+      "original": 7309988,
+      "gateway": 11606324
+    },
+    {
+      "site": "clearStereoItems",
+      "addr": 1623892,
+      "op": 3944067282,
+      "original": 7309988,
+      "gateway": 11606328
+    },
+    {
+      "site": "appendPocketRow",
+      "addr": 1688484,
+      "op": 3800326145,
+      "original": 11606672,
+      "gateway": 11606332
+    },
+    {
+      "site": "pocketActionGate",
+      "addr": 1699300,
+      "op": 3943728340,
+      "original": 6029628,
+      "gateway": 11606336
+    },
+    {
+      "site": "menuReturnCall",
+      "addr": 1699376,
+      "op": 3944340211,
+      "original": 8477188,
+      "gateway": 11606340
+    },
+    {
+      "site": "displaySearchCall",
+      "addr": 1704088,
+      "op": 3943940619,
+      "original": 6883532,
+      "gateway": 11606344
+    },
+    {
+      "site": "displayCreateCall",
+      "addr": 1704172,
+      "op": 3943939406,
+      "original": 6878764,
+      "gateway": 11606348
+    },
+    {
+      "site": "displayDebitCall",
+      "addr": 1704200,
+      "op": 3942940503,
+      "original": 2883180,
+      "gateway": 11606352
+    },
+    {
+      "site": "saveCommitCall",
+      "addr": 1917232,
+      "op": 3959395832,
+      "original": 1808664,
+      "gateway": 11606356
+    },
+    {
+      "site": "stereoRecord",
+      "addr": 2112032,
+      "op": 3912056944,
+      "original": 11606680,
+      "gateway": 11606360
+    },
+    {
+      "site": "instrumentNote",
+      "addr": 3324900,
+      "op": 3800039432,
+      "original": 11606688,
+      "gateway": 11606364
+    },
+    {
+      "site": "tvHeapsGate",
+      "addr": 3418708,
+      "op": 3943235285,
+      "original": 5776816,
+      "gateway": 11606368
+    },
+    {
+      "site": "tvCommon",
+      "addr": 3418996,
+      "op": 3959378662,
+      "original": 3241748,
+      "gateway": 11606372
+    },
+    {
+      "site": "tvNext",
+      "addr": 3419048,
+      "op": 3959378649,
+      "original": 3241748,
+      "gateway": 11606376
+    },
+    {
+      "site": "tvFirstAudio",
+      "addr": 3419104,
+      "op": 3959378635,
+      "original": 3241748,
+      "gateway": 11606380
+    },
+    {
+      "site": "tvSecondAudio",
+      "addr": 3419160,
+      "op": 3959378621,
+      "original": 3241748,
+      "gateway": 11606384
+    },
+    {
+      "site": "tvNewProgram",
+      "addr": 3419924,
+      "op": 3959378430,
+      "original": 3241748,
+      "gateway": 11606388
+    },
+    {
+      "site": "tvUnload",
+      "addr": 3421628,
+      "op": 3912056944,
+      "original": 11606696,
+      "gateway": 11606392
+    },
+    {
+      "site": "grabStageCall",
+      "addr": 5110532,
+      "op": 3958922853,
+      "original": 3110048,
+      "gateway": 11606396
+    },
+    {
+      "site": "pushGateCall",
+      "addr": 5110588,
+      "op": 3942862645,
+      "original": 5978136,
+      "gateway": 11606400
+    },
+    {
+      "site": "contactFirstToggle",
+      "addr": 5111552,
+      "op": 3942796089,
+      "original": 5712876,
+      "gateway": 11606404
+    },
+    {
+      "site": "contactTopToggle",
+      "addr": 5111608,
+      "op": 3942796075,
+      "original": 5712876,
+      "gateway": 11606408
+    },
+    {
+      "site": "contactFloorToggle",
+      "addr": 5111664,
+      "op": 3942796061,
+      "original": 5712876,
+      "gateway": 11606412
+    },
+    {
+      "site": "contactStageCall",
+      "addr": 5112588,
+      "op": 3958922339,
+      "original": 3110048,
+      "gateway": 11606416
+    },
+    {
+      "site": "playPowerProbe",
+      "addr": 5113388,
+      "op": 3943283558,
+      "original": 7664588,
+      "gateway": 11606420
+    },
+    {
+      "site": "menuSongStage",
+      "addr": 5113552,
+      "op": 3958922098,
+      "original": 3110048,
+      "gateway": 11606424
+    },
+    {
+      "site": "menuSongLibrary",
+      "addr": 5113688,
+      "op": 3943193464,
+      "original": 7304512,
+      "gateway": 11606428
+    },
+    {
+      "site": "menuWriteStage",
+      "addr": 5114168,
+      "op": 3958921944,
+      "original": 3110048,
+      "gateway": 11606432
+    },
+    {
+      "site": "menuStereoItems",
+      "addr": 5114344,
+      "op": 3943194669,
+      "original": 7309988,
+      "gateway": 11606436
+    },
+    {
+      "site": "stopPowerProbe",
+      "addr": 5119576,
+      "op": 3943282011,
+      "original": 7664588,
+      "gateway": 11606440
+    },
+    {
+      "site": "ejectCleanupCall",
+      "addr": 5124792,
+      "op": 3958528624,
+      "original": 1547392,
+      "gateway": 11606444
+    },
+    {
+      "site": "changeFurnitureState",
+      "addr": 5138652,
+      "op": 3912057072,
+      "original": 11606704,
+      "gateway": 11606448
+    },
+    {
+      "site": "actorTransition",
+      "addr": 5139944,
+      "op": 3912057072,
+      "original": 11606712,
+      "gateway": 11606452
+    },
+    {
+      "site": "actorCommand",
+      "addr": 5142332,
+      "op": 3912056944,
+      "original": 11606720,
+      "gateway": 11606456
+    },
+    {
+      "site": "commandStage",
+      "addr": 5142392,
+      "op": 3958914888,
+      "original": 3110048,
+      "gateway": 11606460
+    },
+    {
+      "site": "stateStage",
+      "addr": 5142588,
+      "op": 3958914839,
+      "original": 3110048,
+      "gateway": 11606464
+    },
+    {
+      "site": "stateLookup",
+      "addr": 5142616,
+      "op": 3942646555,
+      "original": 5145804,
+      "gateway": 11606468
+    },
+    {
+      "site": "stateRepeatLookup",
+      "addr": 5142696,
+      "op": 3942646535,
+      "original": 5145804,
+      "gateway": 11606472
+    },
+    {
+      "site": "stereoCommand",
+      "addr": 5142904,
+      "op": 3912065023,
+      "original": 11606728,
+      "gateway": 11606476
+    },
+    {
+      "site": "gyroidCall",
+      "addr": 5144056,
+      "op": 3958527635,
+      "original": 1562700,
+      "gateway": 11606480
+    },
+    {
+      "site": "destroyCall",
+      "addr": 5370792,
+      "op": 3942645961,
+      "original": 5371604,
+      "gateway": 11606484
+    },
+    {
+      "site": "setupActorCall",
+      "addr": 5693236,
+      "op": 3942652554,
+      "original": 5720420,
+      "gateway": 11606488
+    },
+    {
+      "site": "drawScaleCall",
+      "addr": 5694484,
+      "op": 3959290524,
+      "original": 5164684,
+      "gateway": 11606492
+    },
+    {
+      "site": "turnGateCall",
+      "addr": 5696604,
+      "op": 3959276464,
+      "original": 5110564,
+      "gateway": 11606496
+    },
+    {
+      "site": "modelMatrixCall",
+      "addr": 5700488,
+      "op": 3959289079,
+      "original": 5164908,
+      "gateway": 11606500
+    },
+    {
+      "site": "appearReadyCall",
+      "addr": 5703768,
+      "op": 3943136976,
+      "original": 7668640,
+      "gateway": 11606504
+    },
+    {
+      "site": "pullSoundCall",
+      "addr": 5704548,
+      "op": 3942994666,
+      "original": 7100180,
+      "gateway": 11606508
+    },
+    {
+      "site": "slideSoundCall",
+      "addr": 5705004,
+      "op": 3942994552,
+      "original": 7100180,
+      "gateway": 11606512
+    },
+    {
+      "site": "turnStateCall",
+      "addr": 5706792,
+      "op": 3959421312,
+      "original": 5700144,
+      "gateway": 11606516
+    },
+    {
+      "site": "motionGateCall",
+      "addr": 5723180,
+      "op": 3959269820,
+      "original": 5110564,
+      "gateway": 11606520
+    },
+    {
+      "site": "npcStepCall",
+      "addr": 5740504,
+      "op": 3942797581,
+      "original": 6347796,
+      "gateway": 11606524
+    },
+    {
+      "site": "buildStage",
+      "addr": 5979452,
+      "op": 3959422121,
+      "original": 5976040,
+      "gateway": 11606528
+    },
+    {
+      "site": "itemTableStage",
+      "addr": 6358528,
+      "op": 3958610854,
+      "original": 3110048,
+      "gateway": 11606532
+    },
+    {
+      "site": "sceneAnimRelease",
+      "addr": 6361556,
+      "op": 3942861397,
+      "original": 7224112,
+      "gateway": 11606536
+    },
+    {
+      "site": "sceneAnimCall",
+      "addr": 6362348,
+      "op": 3942861322,
+      "original": 7224604,
+      "gateway": 11606540
+    },
+    {
+      "site": "pickupCredit",
+      "addr": 6612108,
+      "op": 3912056944,
+      "original": 11606736,
+      "gateway": 11606544
+    },
+    {
+      "site": "freeRoamInput",
+      "addr": 6655180,
+      "op": 3959270686,
+      "original": 6046028,
+      "gateway": 11606548
+    },
+    {
+      "site": "playerActionCall",
+      "addr": 6655204,
+      "op": 3942676586,
+      "original": 6778516,
+      "gateway": 11606552
+    },
+    {
+      "site": "actionProbeCall",
+      "addr": 6806892,
+      "op": 3959415880,
+      "original": 6778516,
+      "gateway": 11606556
+    },
+    {
+      "site": "musicInit",
+      "addr": 6876528,
+      "op": 3942649384,
+      "original": 6891032,
+      "gateway": 11606560
+    },
+    {
+      "site": "fieldScan",
+      "addr": 6877344,
+      "op": 3942668215,
+      "original": 6967172,
+      "gateway": 11606564
+    },
+    {
+      "site": "managerCapacityCall",
+      "addr": 6879440,
+      "op": 3959199877,
+      "original": 5987052,
+      "gateway": 11606568
+    },
+    {
+      "site": "bankHeapCall",
+      "addr": 6879628,
+      "op": 3958513504,
+      "original": 3241748,
+      "gateway": 11606572
+    },
+    {
+      "site": "bankVramFirst",
+      "addr": 6879908,
+      "op": 3959117951,
+      "original": 5659816,
+      "gateway": 11606576
+    },
+    {
+      "site": "bankVramSecond",
+      "addr": 6880324,
+      "op": 3959117847,
+      "original": 5659816,
+      "gateway": 11606580
+    },
+    {
+      "site": "chairSitLookup",
+      "addr": 6882288,
+      "op": 3958988839,
+      "original": 5145748,
+      "gateway": 11606584
+    },
+    {
+      "site": "chairStandLookup",
+      "addr": 6883140,
+      "op": 3958988626,
+      "original": 5145748,
+      "gateway": 11606588
+    },
+    {
+      "site": "musicExit",
+      "addr": 6883508,
+      "op": 3942647639,
+      "original": 6891032,
+      "gateway": 11606592
+    },
+    {
+      "site": "managerCalc",
+      "addr": 6893216,
+      "op": 3912057072,
+      "original": 11606744,
+      "gateway": 11606596
+    },
+    {
+      "site": "musicCalc",
+      "addr": 6893452,
+      "op": 3959422369,
+      "original": 6891032,
+      "gateway": 11606600
+    },
+    {
+      "site": "stereoPosition",
+      "addr": 6893528,
+      "op": 3942839109,
+      "original": 7666932,
+      "gateway": 11606604
+    },
+    {
+      "site": "stereoUpdate",
+      "addr": 6893544,
+      "op": 3958531824,
+      "original": 3328944,
+      "gateway": 11606608
+    },
+    {
+      "site": "stereoAbsent",
+      "addr": 6893572,
+      "op": 3958531817,
+      "original": 3328944,
+      "gateway": 11606612
+    },
+    {
+      "site": "speakerPlayCall",
+      "addr": 6893664,
+      "op": 3958536115,
+      "original": 3346228,
+      "gateway": 11606616
+    },
+    {
+      "site": "moduleRequest",
+      "addr": 6963076,
+      "op": 3959177098,
+      "original": 5979572,
+      "gateway": 11606620
+    },
+    {
+      "site": "stageFileRead",
+      "addr": 6963908,
+      "op": 3959100922,
+      "original": 5675700,
+      "gateway": 11606624
+    },
+    {
+      "site": "loadStageCro",
+      "addr": 7013928,
+      "op": 3958533215,
+      "original": 3454892,
+      "gateway": 11606628
+    },
+    {
+      "site": "unloadStageCro",
+      "addr": 7014028,
+      "op": 3957992131,
+      "original": 1290656,
+      "gateway": 11606632
+    },
+    {
+      "site": "releaseSwitch",
+      "addr": 7741876,
+      "op": 3958765358,
+      "original": 5111412,
+      "gateway": 11606636
+    },
+    {
+      "site": "switchProbe",
+      "addr": 7747284,
+      "op": 3958772590,
+      "original": 5145748,
+      "gateway": 11606640
+    },
+    {
+      "site": "switchBottom",
+      "addr": 7747332,
+      "op": 3958772578,
+      "original": 5145748,
+      "gateway": 11606644
+    },
+    {
+      "site": "forwardFloorToggle",
+      "addr": 7747440,
+      "op": 3958914333,
+      "original": 5712876,
+      "gateway": 11606648
+    },
+    {
+      "site": "switchTop",
+      "addr": 7747500,
+      "op": 3958772536,
+      "original": 5145748,
+      "gateway": 11606652
+    },
+    {
+      "site": "forwardTopToggle",
+      "addr": 7747608,
+      "op": 3958914291,
+      "original": 5712876,
+      "gateway": 11606656
+    },
+    {
+      "site": "gardenReload",
+      "addr": 1917504,
+      "op": 3959395932,
+      "original": 1809336,
+      "gateway": 11607808
+    },
+    {
+      "site": "maxFurniture",
+      "addr": 5977072,
+      "op": 3813671077,
+      "original": 11607816,
+      "gateway": 11607812
+    },
+    {
+      "site": "placeFloorCall",
+      "addr": 6889148,
+      "op": 3958487207,
+      "original": 3146080,
+      "gateway": 11607824
+    },
+    {
+      "site": "musicPredicate",
+      "addr": 6891032,
+      "op": 3912056848,
+      "original": 11607832,
+      "gateway": 11607828
+    },
+    {
+      "site": "soundCapacityCall",
+      "addr": 6361280,
+      "op": 3959329417,
+      "original": 5987052,
+      "gateway": 11607840
+    },
+    {
+      "site": "motionFloorCall",
+      "addr": 5724712,
+      "op": 3958778314,
+      "original": 3146072,
+      "gateway": 11607844
+    },
+    {
+      "site": "blockedEntry",
+      "addr": 5978140,
+      "op": 3912056944,
+      "original": 11607852,
+      "gateway": 11607848
+    },
+    {
+      "site": "removalShop",
+      "addr": 5702252,
+      "op": 3958774923,
+      "original": 3110048,
+      "gateway": 11607860
+    },
+    {
+      "site": "shopForeground",
+      "addr": 5721076,
+      "op": 3959274995,
+      "original": 5129160,
+      "gateway": 11607864
+    },
+    {
+      "site": "speakerRequest",
+      "addr": 1624388,
+      "op": 3943692606,
+      "original": 5811780,
+      "gateway": 11607868
+    },
+    {
+      "site": "speakerRelease",
+      "addr": 1623872,
+      "op": 3943691813,
+      "original": 5808092,
+      "gateway": 11607872
+    },
+    {
+      "site": "fieldGain",
+      "addr": 2871524,
+      "op": 3943171454,
+      "original": 4974308,
+      "gateway": 11607876
+    },
+    {
+      "site": "seatFront",
+      "addr": 5128072,
+      "op": 3942650191,
+      "original": 5145804,
+      "gateway": 11607880
+    },
+    {
+      "site": "seatLeft",
+      "addr": 5127520,
+      "op": 3942650329,
+      "original": 5145804,
+      "gateway": 11607884
+    },
+    {
+      "site": "seatLeftSpan",
+      "addr": 5127880,
+      "op": 3942650239,
+      "original": 5145804,
+      "gateway": 11607888
+    },
+    {
+      "site": "seatRight",
+      "addr": 5128268,
+      "op": 3942650142,
+      "original": 5145804,
+      "gateway": 11607892
+    },
+    {
+      "site": "seatRightEdge",
+      "addr": 5128484,
+      "op": 3942650088,
+      "original": 5145804,
+      "gateway": 11607896
+    },
+    {
+      "site": "fieldAreaCall",
+      "addr": 5886212,
+      "op": 3959420684,
+      "original": 5877052,
+      "gateway": 11607900
+    },
+    {
+      "site": "seatLanding",
+      "addr": 5115232,
+      "op": 3942653401,
+      "original": 5145804,
+      "gateway": 11607904
+    },
+    {
+      "site": "bedEntry",
+      "addr": 6487392,
+      "op": 3959078643,
+      "original": 5110068,
+      "gateway": 11607908
+    },
+    {
+      "site": "pattern0",
+      "addr": 6888996,
+      "op": 3958483760,
+      "original": 3132140,
+      "gateway": 11607912
+    },
+    {
+      "site": "pattern1",
+      "addr": 6889120,
+      "op": 3958483729,
+      "original": 3132140,
+      "gateway": 11607916
+    },
+    {
+      "site": "pattern2",
+      "addr": 5724480,
+      "op": 3958774889,
+      "original": 3132140,
+      "gateway": 11607920
+    },
+    {
+      "site": "pattern3",
+      "addr": 5724560,
+      "op": 3958774869,
+      "original": 3132140,
+      "gateway": 11607924
+    },
+    {
+      "site": "pattern4",
+      "addr": 5724588,
+      "op": 3958774862,
+      "original": 3132140,
+      "gateway": 11607928
+    },
+    {
+      "site": "pattern5",
+      "addr": 5724688,
+      "op": 3958774837,
+      "original": 3132140,
+      "gateway": 11607932
+    },
+    {
+      "site": "pattern6",
+      "addr": 1463568,
+      "op": 3943062901,
+      "original": 3132140,
+      "gateway": 11607936
+    },
+    {
+      "site": "designRows",
+      "addr": 2461568,
+      "op": 3943574162,
+      "original": 6175184,
+      "gateway": 11607940
+    },
+    {
+      "site": "designAccess",
+      "addr": 2464104,
+      "op": 3942646088,
+      "original": 2465424,
+      "gateway": 11607944
+    },
+    {
+      "site": "styleAccess",
+      "addr": 2467760,
+      "op": 3959422390,
+      "original": 2465424,
+      "gateway": 11607948
+    },
+    {
+      "site": "designCheck",
+      "addr": 2464176,
+      "op": 3943752841,
+      "original": 6892508,
+      "gateway": 11607952
+    },
+    {
+      "site": "designPlace",
+      "addr": 6891660,
+      "op": 3959421818,
+      "original": 6887036,
+      "gateway": 11607956
+    },
+    {
+      "site": "designCreate0",
+      "addr": 2464432,
+      "op": 3943749341,
+      "original": 6878764,
+      "gateway": 11607960
+    },
+    {
+      "site": "designCreate1",
+      "addr": 2467184,
+      "op": 3943748653,
+      "original": 6878764,
+      "gateway": 11607964
+    },
+    {
+      "site": "designCreate2",
+      "addr": 2463068,
+      "op": 3943749682,
+      "original": 6878764,
+      "gateway": 11607968
+    },
+    {
+      "site": "designCreate3",
+      "addr": 2467320,
+      "op": 3943748619,
+      "original": 6878764,
+      "gateway": 11607972
+    },
+    {
+      "site": "designCreate4",
+      "addr": 2465976,
+      "op": 3943748955,
+      "original": 6878764,
+      "gateway": 11607976
+    },
+    {
+      "site": "designGround",
+      "addr": 2461920,
+      "op": 3943495865,
+      "original": 5862348,
+      "gateway": 11607980
+    },
+    {
+      "site": "pocketGround",
+      "addr": 1682988,
+      "op": 3943689161,
+      "original": 5856600,
+      "gateway": 11607984
+    },
+    {
+      "site": "groundUnit",
+      "addr": 5863460,
+      "op": 3958322951,
+      "original": 1463368,
+      "gateway": 11607988
+    },
+    {
+      "site": "groundLoad",
+      "addr": 5884980,
+      "op": 3958736941,
+      "original": 3140848,
+      "gateway": 11607992
+    },
+    {
+      "site": "groundOp",
+      "addr": 5892472,
+      "op": 3942646497,
+      "original": 5895428,
+      "gateway": 11607996
+    },
+    {
+      "site": "dropMenu",
+      "addr": 1687460,
+      "op": 3942862706,
+      "original": 2555252,
+      "gateway": 11608000
+    },
+    {
+      "site": "dropArea",
+      "addr": 7773012,
+      "op": 3958974355,
+      "original": 5978536,
+      "gateway": 11608004
+    },
+    {
+      "site": "writeCell",
+      "addr": 3131972,
+      "op": 3943299317,
+      "original": 5746208,
+      "gateway": 11608008
+    },
+    {
+      "site": "pickupArea",
+      "addr": 6779804,
+      "op": 3959222657,
+      "original": 5978536,
+      "gateway": 11608012
+    },
+    {
+      "site": "netProcess",
+      "addr": 6382944,
+      "op": 3942661775,
+      "original": 6447012,
+      "gateway": 11608016
+    },
+    {
+      "site": "campDropRoom",
+      "addr": 5885084,
+      "op": 3958749812,
+      "original": 3192436,
+      "gateway": 11608020
+    },
+    {
+      "site": "campDropShop",
+      "addr": 5885164,
+      "op": 3958749792,
+      "original": 3192436,
+      "gateway": 11608024
+    },
+    {
+      "site": "campDropScan",
+      "addr": 6877472,
+      "op": 3958501715,
+      "original": 3192436,
+      "gateway": 11608028
+    },
+    {
+      "site": "pickupCell",
+      "addr": 6683700,
+      "op": 3958537261,
+      "original": 3140848,
+      "gateway": 11608032
+    },
+    {
+      "site": "plantMenu",
+      "addr": 1685740,
+      "op": 3942863121,
+      "original": 2555192,
+      "gateway": 11608036
+    },
+    {
+      "site": "plantCheck",
+      "addr": 1684984,
+      "op": 3942863310,
+      "original": 2555192,
+      "gateway": 11608040
+    },
+    {
+      "site": "plantGround",
+      "addr": 1682664,
+      "op": 3943689204,
+      "original": 5856448,
+      "gateway": 11608044
+    },
+    {
+      "site": "noDeviceInit",
+      "addr": 1168844,
+      "op": 3942646302,
+      "original": 1171020,
+      "gateway": 11608048
+    },
+    {
+      "site": "roLoad",
+      "addr": 3455040,
+      "op": 3942645964,
+      "original": 3455864,
+      "gateway": 11608052
+    },
+    {
+      "site": "gameHeaps",
+      "addr": 1165760,
+      "op": 3942646526,
+      "original": 1168832,
+      "gateway": 11608056
+    },
+    {
+      "site": "visitMessage",
+      "addr": 1577988,
+      "op": 3778019102,
+      "original": 1577992,
+      "gateway": 11608060
+    },
+    {
+      "site": "actorPoolCall",
+      "addr": 6879456,
+      "op": 3942649419,
+      "original": 6894100,
+      "gateway": 11606144
+    },
+    {
+      "site": "bedFloorCall",
+      "addr": 6487488,
+      "op": 3959082422,
+      "original": 5125280,
+      "gateway": 11606148
+    },
+    {
+      "site": "fieldMatrix",
+      "addr": 5831944,
+      "op": 3912056848,
+      "original": 11606660,
+      "gateway": 11606152
+    },
+    {
+      "site": "previewBind",
+      "addr": 2068776,
+      "op": 3942939064,
+      "original": 3242000,
+      "gateway": 11606140
+    },
+    {
+      "site": "previewDraw",
+      "addr": 2069328,
+      "op": 3943419564,
+      "original": 5164552,
+      "gateway": 11606136
+    },
+    {
+      "site": "previewEnd",
+      "addr": 2069232,
+      "op": 3943422599,
+      "original": 5176596,
+      "gateway": 11606132
+    },
+    {
+      "site": "playerStep",
+      "addr": 6613872,
+      "op": 3959362585,
+      "original": 6372316,
+      "gateway": 11606128
+    },
+    {
+      "site": "playerStickCall",
+      "addr": 6867492,
+      "op": 3959050107,
+      "original": 5376024,
+      "gateway": 11606156
+    },
+    {
+      "site": "tvResource",
+      "addr": 6883688,
+      "op": 3855620193,
+      "original": 11606176,
+      "gateway": 11606160
+    },
+    {
+      "site": "surfaceManager",
+      "addr": 6887080,
+      "op": 3942828969,
+      "original": 7619924,
+      "gateway": 11606096
+    },
+    {
+      "site": "surfaceStage",
+      "addr": 6887096,
+      "op": 3958985083,
+      "original": 5135532,
+      "gateway": 11606100
+    },
+    {
+      "site": "surfaceCheck",
+      "addr": 6888208,
+      "op": 3942645847,
+      "original": 6888564,
+      "gateway": 11606104
+    },
+    {
+      "site": "actorSurface",
+      "addr": 5714812,
+      "op": 3959281090,
+      "original": 5147276,
+      "gateway": 11606108
+    },
+    {
+      "site": "looseSurface",
+      "addr": 5827624,
+      "op": 3959252887,
+      "original": 5147276,
+      "gateway": 11606112
+    },
+    {
+      "site": "searchSurface",
+      "addr": 6881808,
+      "op": 3942646832,
+      "original": 6886104,
+      "gateway": 11606116
+    },
+    {
+      "site": "dropSurfaceStage",
+      "addr": 5863256,
+      "op": 3958734672,
+      "original": 3110048,
+      "gateway": 11606120
+    },
+    {
+      "site": "dropSurfaceUnit",
+      "addr": 5863316,
+      "op": 3959237234,
+      "original": 5120356,
+      "gateway": 11606124
+    },
+    {
+      "site": "lampColor",
+      "addr": 5699628,
+      "op": 3959293856,
+      "original": 5183156,
+      "gateway": 11606092
+    },
+    {
+      "site": "npcRoute",
+      "addr": 5354556,
+      "op": 3943082067,
+      "original": 7099792,
+      "gateway": 11606088
+    },
+    {
+      "site": "tableParent",
+      "addr": 5705396,
+      "op": 3959283076,
+      "original": 5145804,
+      "gateway": 11606084
+    },
+    {
+      "site": "tableRegister",
+      "addr": 5697344,
+      "op": 3959285089,
+      "original": 5145804,
+      "gateway": 11606080
+    },
+    {
+      "site": "queuedLoose",
+      "addr": 5871164,
+      "op": 3942649178,
+      "original": 5884844,
+      "gateway": 11606076
+    },
+    {
+      "site": "pickupSoundCell",
+      "addr": 6606800,
+      "op": 3942647992,
+      "original": 6615736,
+      "gateway": 11606072
+    },
+    {
+      "site": "campShift",
+      "addr": 5827656,
+      "op": 3958743572,
+      "original": 3110048,
+      "gateway": 11606068
+    },
+    {
+      "site": "handItemEmpty",
+      "addr": 6604496,
+      "op": 3958554885,
+      "original": 3132140,
+      "gateway": 11606064
+    },
+    {
+      "site": "roomStateSend",
+      "addr": 5142708,
+      "op": 3958924430,
+      "original": 3148532,
+      "gateway": 11606164
+    },
+    {
+      "site": "dropSurfaceStage0x5992a0",
+      "addr": 5863596,
+      "op": 3958734587,
+      "original": 3110048,
+      "gateway": 11606120
+    },
+    {
+      "site": "dropSurfaceUnit0x5992b8",
+      "addr": 5863620,
+      "op": 3959237158,
+      "original": 5120356,
+      "gateway": 11606124
+    },
+    {
+      "site": "dropSurfaceUnit0x599364",
+      "addr": 5863792,
+      "op": 3959237115,
+      "original": 5120356,
+      "gateway": 11606124
+    },
+    {
+      "site": "looseSurface0x5918c0",
+      "addr": 5832396,
+      "op": 3959251694,
+      "original": 5147276,
+      "gateway": 11606112
+    },
+    {
+      "site": "looseSurface0x59b4c8",
+      "addr": 5872340,
+      "op": 3959241708,
+      "original": 5147276,
+      "gateway": 11606112
+    },
+    {
+      "site": "groundLoad0x64fd9c",
+      "addr": 6612028,
+      "op": 3958555179,
+      "original": 3140848,
+      "gateway": 11607992
+    },
+    {
+      "site": "campShift0x59b4e8",
+      "addr": 5872372,
+      "op": 3958732393,
+      "original": 3110048,
+      "gateway": 11606068
+    },
+    {
+      "site": "npcStand",
+      "addr": 5366076,
+      "op": 3943079187,
+      "original": 7099792,
+      "gateway": 11606088
+    },
+    {
+      "site": "playerStepAlt",
+      "addr": 6613980,
+      "op": 3959362558,
+      "original": 6372316,
+      "gateway": 11606128
+    },
+    {
+      "site": "groundIconHover",
+      "addr": 1684956,
+      "op": 3942863332,
+      "original": 2555252,
+      "gateway": 11608000
+    },
+    {
+      "site": "groundIconRelease",
+      "addr": 1691472,
+      "op": 3942861703,
+      "original": 2555252,
+      "gateway": 11608000
+    },
+    {
+      "site": "dropSpecialArea",
+      "addr": 7773044,
+      "op": 3958974347,
+      "original": 5978536,
+      "gateway": 11608004
+    },
+    {
+      "site": "slideState4",
+      "addr": 5708620,
+      "op": 3959420855,
+      "original": 5700144,
+      "gateway": 11606516
+    },
+    {
+      "site": "slideState5",
+      "addr": 5708432,
+      "op": 3959420902,
+      "original": 5700144,
+      "gateway": 11606516
+    },
+    {
+      "site": "alternateLinearInit",
+      "addr": 1166736,
+      "op": 3942646151,
+      "original": 1168308,
+      "gateway": 11606252
+    },
+    {
+      "site": "itemBalloon",
+      "addr": 6627376,
+      "op": 3959260764,
+      "original": 5978536,
+      "gateway": 11608012
+    },
+    {
+      "site": "chairEntry",
+      "addr": 1624464,
+      "op": 3943517159,
+      "original": 5110068,
+      "gateway": 11607908
+    },
+    {
+      "site": "seatHeight",
+      "addr": 5115396,
+      "op": 3942653360,
+      "original": 5145804,
+      "gateway": 11607904
+    },
+    {
+      "site": "seatRightSpan",
+      "addr": 5128748,
+      "op": 3942650022,
+      "original": 5145804,
+      "gateway": 11607892
+    },
+    {
+      "site": "generalHeapCall",
+      "addr": 2069176,
+      "op": 3942938901,
+      "original": 3241748,
+      "gateway": 11606572
+    }
+  ],
+  "primary": 189,
+  "issues": {},
+  "modules": {
+    "ModuleIndoor": "matched",
+    "ModuleFtr": "matched"
+  },
+  "required": 628,
+  "moduleText": {
+    "ModuleIndoor": "9b4aa7db4aecaf4f5dc31b3aff6ad6e74cad956d460a7e4f7335c1d31eeb8b76",
+    "ModuleFtr": "43c6543c10f5e08547e3762b325b3a4d82f057da34dd7a4001129b6a08d6f9ab"
+  },
+  "callbacks": {
+    "grab0": 335632,
+    "grab1": 332628,
+    "grab2": 334000,
+    "grab3": 341300,
+    "grab4": 336912,
+    "grab5": 339496,
+    "grab6": 341944,
+    "grab7": 338720,
+    "grab8": 340644,
+    "grab9": 336008,
+    "grab10": 333320,
+    "grab11": 334024,
+    "grab12": 342124,
+    "grab13": 339064,
+    "grab14": 340648,
+    "grab15": 336272,
+    "grab16": 333464,
+    "grab17": 334096,
+    "grab18": 340008,
+    "grab19": 334852,
+    "grab20": 335588,
+    "grab21": 344304,
+    "grab22": 343172,
+    "grab23": 343612,
+    "pickup0": 339720,
+    "pickup1": 334348,
+    "pickup2": 335584,
+    "blocked0": 337524,
+    "blocked1": 337924,
+    "blocked2": 338868,
+    "blocked3": 339168
+  },
+  "crs": "284c7086cd7bf445537ee4468a2a79061f68752a8552f020c15b51a3c8c8b3d9",
+  "cro": [
+    1238696,
+    1271720,
+    1304960,
+    3455232
+  ],
+  "factoryCRC": 3547640967,
+  "musicBL": 3959158115,
+  "pocketLockSp": 12,
+  "bootWord": 3942689267,
+  "runs": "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",
+  "boot": 8616960,
+  "name": "kor-wa-update-1810",
+  "visitMemory": {"rootSelect": 1165300, "uiCall": 6381632, "uiOp": 3959245747}
+,"actionCommit":6603692,"sendAction":6038152,"actionTableFlags":8657952,
+  "layoutDraw": {"drawerCall": 3959274216, "paneCall": 3943272459, "uniformSite": 7581912}
+}

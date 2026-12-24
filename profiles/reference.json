@@ -1,0 +1,1893 @@
+{
+  "recipe": {
+    "primary": 189,
+    "sites": [
+      "deviceAddress",
+      "bankVramFirst",
+      "bankVramSecond",
+      "vramCreate",
+      "makeChildHeap",
+      "normalHeapBytes",
+      "heapInitRoot",
+      "createRootHeap",
+      "treeLock",
+      "treeUnlock",
+      "vramA",
+      "vramB",
+      "npcStepCall",
+      "npcStep",
+      "villagerDraw",
+      "releaseButton",
+      "setupActorCall",
+      "forwardFloorToggle",
+      "forwardTopToggle",
+      "contactFirstToggle",
+      "contactTopToggle",
+      "contactFloorToggle",
+      "stopPowerProbe",
+      "speakerLoad",
+      "speakerStop",
+      "speakerPlay",
+      "speakerPlayCall",
+      "seatFront",
+      "seatLeft",
+      "seatLeftSpan",
+      "seatRight",
+      "seatRightEdge",
+      "fieldAreaCall",
+      "seatLanding",
+      "bedEntry",
+      "actorPoolCall",
+      "bedFloorCall",
+      "forwardSwitch",
+      "pattern0",
+      "pattern1",
+      "pattern2",
+      "pattern3",
+      "pattern4",
+      "pattern5",
+      "pattern6",
+      "designRows",
+      "designAccess",
+      "styleAccess",
+      "designCheck",
+      "designPlace",
+      "designCreate0",
+      "designCreate1",
+      "designCreate2",
+      "designCreate3",
+      "designCreate4",
+      "designGround",
+      "pocketGround",
+      "groundUnit",
+      "groundLoad",
+      "groundOp",
+      "dropMenu",
+      "dropArea",
+      "writeCell",
+      "pickupArea",
+      "netProcess",
+      "campDropRoom",
+      "campDropShop",
+      "campDropScan",
+      "pickupCell",
+      "plantMenu",
+      "plantCheck",
+      "plantGround",
+      "noDeviceInit",
+      "roLoad",
+      "gameHeaps",
+      "visitMessage",
+      "generalCreate",
+      "generalArgs",
+      "claimModelBank",
+      "returnModelBank",
+      "loadItemResource",
+      "itemLighting",
+      "resolveLighting",
+      "visitorRejection",
+      "enqueueVisit",
+      "netHost",
+      "localNumber",
+      "designRestricted",
+      "appMemoryLimit",
+      "appMemoryUsed",
+      "chairSitLookup",
+      "chairStandLookup",
+      "blockedRoom",
+      "blockedEntry",
+      "motionFloorCall",
+      "removalShop",
+      "shopForeground",
+      "speakerRequest",
+      "speakerRelease",
+      "fieldGain",
+      "mixLiteral",
+      "orgelPlay",
+      "orgelBaseId",
+      "orderActorTalk",
+      "clearTalkItems",
+      "talkItemLiteral",
+      "actorTalkItem",
+      "copyTalkItem",
+      "fieldProcLiteral",
+      "areaContains",
+      "cameraLiteral",
+      "cameraSphere",
+      "requestPower",
+      "bankHeapCall",
+      "tvHeapsGate",
+      "tvCommon",
+      "tvNext",
+      "tvFirstAudio",
+      "tvSecondAudio",
+      "tvNewProgram",
+      "tvSoundManager",
+      "tvUnload",
+      "audioHeapCtor",
+      "cancelSoundRequest",
+      "stereoPosition",
+      "stereoUpdate",
+      "stereoAbsent",
+      "listenerPosition",
+      "soundLoaded",
+      "prepareGyroid",
+      "commandStage",
+      "actorCommand",
+      "instrumentNote",
+      "instrumentNoteBody",
+      "prepareInstrument",
+      "actorTransition",
+      "worldToUnit",
+      "switchProbe",
+      "switchBottom",
+      "switchTop",
+      "releaseSwitch",
+      "gyroidCall",
+      "gyroidKind",
+      "gyroidStage",
+      "gyroidLookup",
+      "stateStage",
+      "stateLookup",
+      "stateRepeatLookup",
+      "musicInit",
+      "musicCalc",
+      "musicStop",
+      "musicLoad",
+      "musicExit",
+      "createRoomMusic",
+      "initializeRoomMusic",
+      "createMusicInstance",
+      "audioMessage",
+      "ejectCleanupCall",
+      "stereoClockCall",
+      "playPowerProbe",
+      "stopStereoVoice",
+      "stereoCommand",
+      "stereoRecord",
+      "storeStereoSelection",
+      "makeSongItem",
+      "writeStereoItems",
+      "menuStereoItems",
+      "powerStereoItems",
+      "playStereoItems",
+      "queueStereoItems",
+      "resetStereoItems",
+      "stopStereoItems",
+      "nextStereoItems",
+      "resumeStereoItems",
+      "changeStereoItems",
+      "clearStereoItems",
+      "menuSongLibrary",
+      "powerSongLibrary",
+      "playSongLibrary",
+      "changeSongLibrary",
+      "menuSongStage",
+      "menuWriteStage",
+      "powerSongStage",
+      "stopSongStage",
+      "songKind",
+      "songIndex",
+      "audioTalkState",
+      "audioPowerRoom",
+      "talkDispatch",
+      "changeFurnitureState",
+      "talkActor",
+      "endTalk",
+      "checkOrder",
+      "stringBuffer",
+      "itemName",
+      "savePlayer",
+      "moduleRequest",
+      "buildStage",
+      "loadStageCro",
+      "unloadStageCro",
+      "stageFileRead",
+      "netHeapCtor",
+      "sceneAnimCall",
+      "animBankCall",
+      "sceneAnimRelease",
+      "audioFileLookup",
+      "audioStreamLookup",
+      "waveInfoLookup",
+      "stageAudioBusy",
+      "soundHeapCtor",
+      "soundHeapCreate",
+      "soundHeapDtor",
+      "expAllocate",
+      "expFree",
+      "soundRequestCtor",
+      "soundRequest",
+      "soundRequestDtor",
+      "soundFileAddress",
+      "itemTableStage",
+      "maxHeapAllocation",
+      "gardenSave",
+      "saveCommitCall",
+      "startGrip",
+      "freeRoamInput",
+      "managerCapacityCall",
+      "modelMatrixCall",
+      "outdoorMatrixCall",
+      "campMatrix",
+      "drawScaleCall",
+      "menuReturnCall",
+      "nativeDisplay",
+      "displaySearchCall",
+      "displayCreateCall",
+      "displayDebitCall",
+      "playerActionCall",
+      "actionProbeCall",
+      "stopProcess",
+      "destroyCall",
+      "trigButton",
+      "holdButton",
+      "contactGeometry",
+      "actionTableLoad",
+      "reloadPocketIcon",
+      "factoryAccepts",
+      "pullSoundCall",
+      "turnStateCall",
+      "turnGateCall",
+      "actorTiles",
+      "pickupCredit",
+      "pickupActionCall",
+      "pickupActorCenter",
+      "removeActor",
+      "pushGateCall",
+      "motionGateCall",
+      "grabStageCall",
+      "contactStageCall",
+      "contactTableLoad",
+      "playerGrab",
+      "itemParam",
+      "wallItem",
+      "emptyDresser",
+      "swapDresser",
+      "appearReadyCall",
+      "slideSoundCall",
+      "sharedSound",
+      "triggerA",
+      "localPlayerCall",
+      "appendPocketRow",
+      "pocketActionGate",
+      "pocketItemCall",
+      "pocketLockCall",
+      "fieldScan",
+      "managerCalc",
+      "netType",
+      "multiPlayer",
+      "findUnit",
+      "playerTile",
+      "placeFloorCall",
+      "musicPredicate",
+      "unitAttribute",
+      "emptyFg",
+      "maxFurniture",
+      "soundCapacityCall",
+      "moveInit",
+      "moveMask",
+      "moveTest",
+      "moveHit",
+      "showTelop",
+      "unitReach",
+      "fieldFg",
+      "outdoorReach",
+      "jumpBlock",
+      "flatUnit",
+      "checkPlace",
+      "lockedSpot",
+      "makeFootprint",
+      "unitCount",
+      "unitOffset",
+      "canDisplay",
+      "groundCenter",
+      "saving",
+      "getInfo",
+      "pickupSound",
+      "pickupSoundCell",
+      "npcRoute",
+      "npcStand",
+      "npcWalkable",
+      "npcFindFree",
+      "lampColor",
+      "lampFade",
+      "structureSlot",
+      "rotateOffset",
+      "furnitureOrigin",
+      "surfaceKind",
+      "tableParent",
+      "tableRegister",
+      "bindTop",
+      "registerTop",
+      "throwSurface",
+      "upperRange",
+      "handItemEmpty",
+      "campShift",
+      "queuedLoose",
+      "objectPosition",
+      "markLoose",
+      "clearLoose",
+      "searchFurniture",
+      "createLoose",
+      "removeLoose",
+      "surfaceManager",
+      "surfaceStage",
+      "surfaceCheck",
+      "actorSurface",
+      "looseSurface",
+      "searchSurface",
+      "dropSurfaceStage",
+      "dropSurfaceUnit",
+      "playerStep",
+      "playerStepAlt",
+      "collisionParam",
+      "meshVisible",
+      "setModelColor",
+      "previewBind",
+      "previewDraw",
+      "previewEnd",
+      "createModel",
+      "updateModel",
+      "initModel",
+      "modelMeshes",
+      "roomStateSend",
+      "tvResource",
+      "playerMotion",
+      "flowerIdle",
+      "flowerMotionEnd",
+      "playerStickCall",
+      "linearInitCall",
+      "deviceStart",
+      "fieldObject",
+      "flowerKind",
+      "fieldMatrix",
+      "alignedFreeBlock",
+      "drawScenes"
+    ],
+    "hooks": [
+      {
+        "site": "waveInfoLookup",
+        "gateway": 11606240,
+        "op": 3942646116
+      },
+      {
+        "site": "audioFileLookup",
+        "gateway": 11606244,
+        "op": 3942648132
+      },
+      {
+        "site": "audioStreamLookup",
+        "gateway": 11606248,
+        "op": 3942646675
+      },
+      {
+        "site": "linearInitCall",
+        "gateway": 11606252,
+        "op": 3942646161
+      },
+      {
+        "site": "talkDispatch",
+        "gateway": 11606256,
+        "op": 3778019123
+      },
+      {
+        "site": "writeStereoItems",
+        "gateway": 11606260,
+        "op": 3944093333
+      },
+      {
+        "site": "gyroidStage",
+        "gateway": 11606264,
+        "op": 3943032541
+      },
+      {
+        "site": "gyroidLookup",
+        "gateway": 11606268,
+        "op": 3943543293
+      },
+      {
+        "site": "audioPowerRoom",
+        "gateway": 11606272,
+        "op": 3943740562
+      },
+      {
+        "site": "powerSongLibrary",
+        "gateway": 11606276,
+        "op": 3944070005
+      },
+      {
+        "site": "powerSongStage",
+        "gateway": 11606280,
+        "op": 3943018843
+      },
+      {
+        "site": "powerStereoItems",
+        "gateway": 11606284,
+        "op": 3944070689
+      },
+      {
+        "site": "playStereoItems",
+        "gateway": 11606288,
+        "op": 3944070559
+      },
+      {
+        "site": "playSongLibrary",
+        "gateway": 11606292,
+        "op": 3944069093
+      },
+      {
+        "site": "queueStereoItems",
+        "gateway": 11606296,
+        "op": 3944070226
+      },
+      {
+        "site": "changeSongLibrary",
+        "gateway": 11606300,
+        "op": 3944068624
+      },
+      {
+        "site": "resetStereoItems",
+        "gateway": 11606304,
+        "op": 3944069784
+      },
+      {
+        "site": "stopSongStage",
+        "gateway": 11606308,
+        "op": 3943017738
+      },
+      {
+        "site": "stopStereoItems",
+        "gateway": 11606312,
+        "op": 3944069584
+      },
+      {
+        "site": "nextStereoItems",
+        "gateway": 11606316,
+        "op": 3944069530
+      },
+      {
+        "site": "resumeStereoItems",
+        "gateway": 11606320,
+        "op": 3944069382
+      },
+      {
+        "site": "changeStereoItems",
+        "gateway": 11606324,
+        "op": 3944069302
+      },
+      {
+        "site": "clearStereoItems",
+        "gateway": 11606328,
+        "op": 3944069083
+      },
+      {
+        "site": "appendPocketRow",
+        "gateway": 11606332,
+        "op": 3800326145
+      },
+      {
+        "site": "pocketActionGate",
+        "gateway": 11606336,
+        "op": 3943729961
+      },
+      {
+        "site": "menuReturnCall",
+        "gateway": 11606340,
+        "op": 3944342019
+      },
+      {
+        "site": "displaySearchCall",
+        "gateway": 11606344,
+        "op": 3943942203
+      },
+      {
+        "site": "displayCreateCall",
+        "gateway": 11606348,
+        "op": 3943940990
+      },
+      {
+        "site": "displayDebitCall",
+        "gateway": 11606352,
+        "op": 3942940538
+      },
+      {
+        "site": "saveCommitCall",
+        "gateway": 11606356,
+        "op": 3959395820
+      },
+      {
+        "site": "stereoRecord",
+        "gateway": 11606360,
+        "op": 3912056944
+      },
+      {
+        "site": "instrumentNote",
+        "gateway": 11606364,
+        "op": 3800039432
+      },
+      {
+        "site": "tvHeapsGate",
+        "gateway": 11606368,
+        "op": 3943235707
+      },
+      {
+        "site": "tvCommon",
+        "gateway": 11606372,
+        "op": 3959377703
+      },
+      {
+        "site": "tvNext",
+        "gateway": 11606376,
+        "op": 3959377690
+      },
+      {
+        "site": "tvFirstAudio",
+        "gateway": 11606380,
+        "op": 3959377676
+      },
+      {
+        "site": "tvSecondAudio",
+        "gateway": 11606384,
+        "op": 3959377662
+      },
+      {
+        "site": "tvNewProgram",
+        "gateway": 11606388,
+        "op": 3959377471
+      },
+      {
+        "site": "tvUnload",
+        "gateway": 11606392,
+        "op": 3912056944
+      },
+      {
+        "site": "grabStageCall",
+        "gateway": 11606396,
+        "op": 3958921033
+      },
+      {
+        "site": "pushGateCall",
+        "gateway": 11606400,
+        "op": 3942862521
+      },
+      {
+        "site": "contactFirstToggle",
+        "gateway": 11606404,
+        "op": 3942795946
+      },
+      {
+        "site": "contactTopToggle",
+        "gateway": 11606408,
+        "op": 3942795932
+      },
+      {
+        "site": "contactFloorToggle",
+        "gateway": 11606412,
+        "op": 3942795918
+      },
+      {
+        "site": "contactStageCall",
+        "gateway": 11606416,
+        "op": 3958920519
+      },
+      {
+        "site": "playPowerProbe",
+        "gateway": 11606420,
+        "op": 3943283621
+      },
+      {
+        "site": "menuSongStage",
+        "gateway": 11606424,
+        "op": 3958920278
+      },
+      {
+        "site": "menuSongLibrary",
+        "gateway": 11606428,
+        "op": 3943193516
+      },
+      {
+        "site": "menuWriteStage",
+        "gateway": 11606432,
+        "op": 3958920124
+      },
+      {
+        "site": "menuStereoItems",
+        "gateway": 11606436,
+        "op": 3943194721
+      },
+      {
+        "site": "stopPowerProbe",
+        "gateway": 11606440,
+        "op": 3943282074
+      },
+      {
+        "site": "ejectCleanupCall",
+        "gateway": 11606444,
+        "op": 3958526845
+      },
+      {
+        "site": "changeFurnitureState",
+        "gateway": 11606448,
+        "op": 3912057072
+      },
+      {
+        "site": "actorTransition",
+        "gateway": 11606452,
+        "op": 3912057072
+      },
+      {
+        "site": "actorCommand",
+        "gateway": 11606456,
+        "op": 3912056944
+      },
+      {
+        "site": "commandStage",
+        "gateway": 11606460,
+        "op": 3958913068
+      },
+      {
+        "site": "stateStage",
+        "gateway": 11606464,
+        "op": 3958913019
+      },
+      {
+        "site": "stateLookup",
+        "gateway": 11606468,
+        "op": 3942646555
+      },
+      {
+        "site": "stateRepeatLookup",
+        "gateway": 11606472,
+        "op": 3942646535
+      },
+      {
+        "site": "stereoCommand",
+        "gateway": 11606476,
+        "op": 3912065023
+      },
+      {
+        "site": "gyroidCall",
+        "gateway": 11606480,
+        "op": 3958525856
+      },
+      {
+        "site": "destroyCall",
+        "gateway": 11606484,
+        "op": 3942645961
+      },
+      {
+        "site": "setupActorCall",
+        "gateway": 11606488,
+        "op": 3942652554
+      },
+      {
+        "site": "drawScaleCall",
+        "gateway": 11606492,
+        "op": 3959290667
+      },
+      {
+        "site": "turnGateCall",
+        "gateway": 11606496,
+        "op": 3959276607
+      },
+      {
+        "site": "modelMatrixCall",
+        "gateway": 11606500,
+        "op": 3959289222
+      },
+      {
+        "site": "appearReadyCall",
+        "gateway": 11606504,
+        "op": 3943137182
+      },
+      {
+        "site": "pullSoundCall",
+        "gateway": 11606508,
+        "op": 3942994772
+      },
+      {
+        "site": "slideSoundCall",
+        "gateway": 11606512,
+        "op": 3942994658
+      },
+      {
+        "site": "turnStateCall",
+        "gateway": 11606516,
+        "op": 3959421312
+      },
+      {
+        "site": "motionGateCall",
+        "gateway": 11606520,
+        "op": 3959269963
+      },
+      {
+        "site": "npcStepCall",
+        "gateway": 11606524,
+        "op": 3942797563
+      },
+      {
+        "site": "buildStage",
+        "gateway": 11606528,
+        "op": 3959422121
+      },
+      {
+        "site": "itemTableStage",
+        "gateway": 11606532,
+        "op": 3958609195
+      },
+      {
+        "site": "sceneAnimRelease",
+        "gateway": 11606536,
+        "op": 3942861610
+      },
+      {
+        "site": "sceneAnimCall",
+        "gateway": 11606540,
+        "op": 3942861535
+      },
+      {
+        "site": "pickupCredit",
+        "gateway": 11606544,
+        "op": 3912056944
+      },
+      {
+        "site": "freeRoamInput",
+        "gateway": 11606548,
+        "op": 3959270723
+      },
+      {
+        "site": "playerActionCall",
+        "gateway": 11606552,
+        "op": 3942676586
+      },
+      {
+        "site": "actionProbeCall",
+        "gateway": 11606556,
+        "op": 3959415880
+      },
+      {
+        "site": "musicInit",
+        "gateway": 11606560,
+        "op": 3942649384
+      },
+      {
+        "site": "fieldScan",
+        "gateway": 11606564,
+        "op": 3942668225
+      },
+      {
+        "site": "managerCapacityCall",
+        "gateway": 11606568,
+        "op": 3959199914
+      },
+      {
+        "site": "bankHeapCall",
+        "gateway": 11606572,
+        "op": 3958512160
+      },
+      {
+        "site": "bankVramFirst",
+        "gateway": 11606576,
+        "op": 3959117969
+      },
+      {
+        "site": "bankVramSecond",
+        "gateway": 11606580,
+        "op": 3959117865
+      },
+      {
+        "site": "chairSitLookup",
+        "gateway": 11606584,
+        "op": 3958989000
+      },
+      {
+        "site": "chairStandLookup",
+        "gateway": 11606588,
+        "op": 3958988787
+      },
+      {
+        "site": "musicExit",
+        "gateway": 11606592,
+        "op": 3942647639
+      },
+      {
+        "site": "managerCalc",
+        "gateway": 11606596,
+        "op": 3912057072
+      },
+      {
+        "site": "musicCalc",
+        "gateway": 11606600,
+        "op": 3959422369
+      },
+      {
+        "site": "stereoPosition",
+        "gateway": 11606604,
+        "op": 3942839333
+      },
+      {
+        "site": "stereoUpdate",
+        "gateway": 11606608,
+        "op": 3958531314
+      },
+      {
+        "site": "stereoAbsent",
+        "gateway": 11606612,
+        "op": 3958531307
+      },
+      {
+        "site": "speakerPlayCall",
+        "gateway": 11606616,
+        "op": 3958535605
+      },
+      {
+        "site": "moduleRequest",
+        "gateway": 11606620,
+        "op": 3959177125
+      },
+      {
+        "site": "stageFileRead",
+        "gateway": 11606624,
+        "op": 3959100930
+      },
+      {
+        "site": "loadStageCro",
+        "gateway": 11606628,
+        "op": 3958532716
+      },
+      {
+        "site": "unloadStageCro",
+        "gateway": 11606632,
+        "op": 3957990398
+      },
+      {
+        "site": "releaseSwitch",
+        "gateway": 11606636,
+        "op": 3958765295
+      },
+      {
+        "site": "switchProbe",
+        "gateway": 11606640,
+        "op": 3958772527
+      },
+      {
+        "site": "switchBottom",
+        "gateway": 11606644,
+        "op": 3958772515
+      },
+      {
+        "site": "forwardFloorToggle",
+        "gateway": 11606648,
+        "op": 3958914127
+      },
+      {
+        "site": "switchTop",
+        "gateway": 11606652,
+        "op": 3958772473
+      },
+      {
+        "site": "forwardTopToggle",
+        "gateway": 11606656,
+        "op": 3958914085
+      },
+      {
+        "site": "gardenReload",
+        "gateway": 11607808,
+        "op": 3959395919
+      },
+      {
+        "site": "maxFurniture",
+        "gateway": 11607812,
+        "op": 3813671077
+      },
+      {
+        "site": "placeFloorCall",
+        "gateway": 11607824,
+        "op": 3958485555
+      },
+      {
+        "site": "musicPredicate",
+        "gateway": 11607828,
+        "op": 3912056848
+      },
+      {
+        "site": "soundCapacityCall",
+        "gateway": 11607840,
+        "op": 3959329454
+      },
+      {
+        "site": "motionFloorCall",
+        "gateway": 11607844,
+        "op": 3958776644
+      },
+      {
+        "site": "blockedEntry",
+        "gateway": 11607848,
+        "op": 3912056944
+      },
+      {
+        "site": "removalShop",
+        "gateway": 11607860,
+        "op": 3958773246
+      },
+      {
+        "site": "shopForeground",
+        "gateway": 11607864,
+        "op": 3959275138
+      },
+      {
+        "site": "speakerRequest",
+        "gateway": 11607868,
+        "op": 3943694231
+      },
+      {
+        "site": "speakerRelease",
+        "gateway": 11607872,
+        "op": 3943693438
+      },
+      {
+        "site": "fieldGain",
+        "gateway": 11607876,
+        "op": 3943172683
+      },
+      {
+        "site": "seatFront",
+        "gateway": 11607880,
+        "op": 3942650191
+      },
+      {
+        "site": "seatLeft",
+        "gateway": 11607884,
+        "op": 3942650329
+      },
+      {
+        "site": "seatLeftSpan",
+        "gateway": 11607888,
+        "op": 3942650239
+      },
+      {
+        "site": "seatRight",
+        "gateway": 11607892,
+        "op": 3942650142
+      },
+      {
+        "site": "seatRightEdge",
+        "gateway": 11607896,
+        "op": 3942650088
+      },
+      {
+        "site": "fieldAreaCall",
+        "gateway": 11607900,
+        "op": 3959420684
+      },
+      {
+        "site": "seatLanding",
+        "gateway": 11607904,
+        "op": 3942653401
+      },
+      {
+        "site": "bedEntry",
+        "gateway": 11607908,
+        "op": 3959078804
+      },
+      {
+        "site": "pattern0",
+        "gateway": 11607912,
+        "op": 3958482174
+      },
+      {
+        "site": "pattern1",
+        "gateway": 11607916,
+        "op": 3958482143
+      },
+      {
+        "site": "pattern2",
+        "gateway": 11607920,
+        "op": 3958773285
+      },
+      {
+        "site": "pattern3",
+        "gateway": 11607924,
+        "op": 3958773265
+      },
+      {
+        "site": "pattern4",
+        "gateway": 11607928,
+        "op": 3958773258
+      },
+      {
+        "site": "pattern5",
+        "gateway": 11607932,
+        "op": 3958773233
+      },
+      {
+        "site": "pattern6",
+        "gateway": 11607936,
+        "op": 3943062933
+      },
+      {
+        "site": "designRows",
+        "gateway": 11607940,
+        "op": 3943575804
+      },
+      {
+        "site": "designAccess",
+        "gateway": 11607944,
+        "op": 3942646088
+      },
+      {
+        "site": "styleAccess",
+        "gateway": 11607948,
+        "op": 3959422390
+      },
+      {
+        "site": "designCheck",
+        "gateway": 11607952,
+        "op": 3943754395
+      },
+      {
+        "site": "designPlace",
+        "gateway": 11607956,
+        "op": 3959421818
+      },
+      {
+        "site": "designCreate0",
+        "gateway": 11607960,
+        "op": 3943750895
+      },
+      {
+        "site": "designCreate1",
+        "gateway": 11607964,
+        "op": 3943750207
+      },
+      {
+        "site": "designCreate2",
+        "gateway": 11607968,
+        "op": 3943751236
+      },
+      {
+        "site": "designCreate3",
+        "gateway": 11607972,
+        "op": 3943750173
+      },
+      {
+        "site": "designCreate4",
+        "gateway": 11607976,
+        "op": 3943750509
+      },
+      {
+        "site": "designGround",
+        "gateway": 11607980,
+        "op": 3943497456
+      },
+      {
+        "site": "pocketGround",
+        "gateway": 11607984,
+        "op": 3943690786
+      },
+      {
+        "site": "groundUnit",
+        "gateway": 11607988,
+        "op": 3958321296
+      },
+      {
+        "site": "groundLoad",
+        "gateway": 11607992,
+        "op": 3958735451
+      },
+      {
+        "site": "groundOp",
+        "gateway": 11607996,
+        "op": 3942646497
+      },
+      {
+        "site": "dropMenu",
+        "gateway": 11608000,
+        "op": 3942862741
+      },
+      {
+        "site": "dropArea",
+        "gateway": 11608004,
+        "op": 3958974168
+      },
+      {
+        "site": "writeCell",
+        "gateway": 11608008,
+        "op": 3943300921
+      },
+      {
+        "site": "pickupArea",
+        "gateway": 11608012,
+        "op": 3959222694
+      },
+      {
+        "site": "netProcess",
+        "gateway": 11608016,
+        "op": 3942661775
+      },
+      {
+        "site": "campDropRoom",
+        "gateway": 11608020,
+        "op": 3958748144
+      },
+      {
+        "site": "campDropShop",
+        "gateway": 11608024,
+        "op": 3958748124
+      },
+      {
+        "site": "campDropScan",
+        "gateway": 11608028,
+        "op": 3958500084
+      },
+      {
+        "site": "pickupCell",
+        "gateway": 11608032,
+        "op": 3958535808
+      },
+      {
+        "site": "plantMenu",
+        "gateway": 11608036,
+        "op": 3942863160
+      },
+      {
+        "site": "plantCheck",
+        "gateway": 11608040,
+        "op": 3942863349
+      },
+      {
+        "site": "plantGround",
+        "gateway": 11608044,
+        "op": 3943690829
+      },
+      {
+        "site": "noDeviceInit",
+        "gateway": 11608048,
+        "op": 3942646307
+      },
+      {
+        "site": "roLoad",
+        "gateway": 11608052,
+        "op": 3942645964
+      },
+      {
+        "site": "gameHeaps",
+        "gateway": 11608056,
+        "op": 3942646526
+      },
+      {
+        "site": "visitMessage",
+        "gateway": 11608060,
+        "op": 3778019102
+      },
+      {
+        "site": "actorPoolCall",
+        "gateway": 11606144,
+        "op": 3942649419
+      },
+      {
+        "site": "bedFloorCall",
+        "gateway": 11606148,
+        "op": 3959082583
+      },
+      {
+        "site": "fieldMatrix",
+        "gateway": 11606152,
+        "op": 3912056848
+      },
+      {
+        "site": "previewBind",
+        "gateway": 11606140,
+        "op": 3942939290
+      },
+      {
+        "site": "previewDraw",
+        "gateway": 11606136,
+        "op": 3943421295
+      },
+      {
+        "site": "previewEnd",
+        "gateway": 11606132,
+        "op": 3943424330
+      },
+      {
+        "site": "playerStep",
+        "gateway": 11606128,
+        "op": 3959362585
+      },
+      {
+        "site": "playerStickCall",
+        "gateway": 11606156,
+        "op": 3959050341
+      },
+      {
+        "site": "tvResource",
+        "gateway": 11606160,
+        "op": 3855620193
+      },
+      {
+        "site": "surfaceManager",
+        "gateway": 11606096,
+        "op": 3942829193
+      },
+      {
+        "site": "surfaceStage",
+        "gateway": 11606100,
+        "op": 3958985244
+      },
+      {
+        "site": "surfaceCheck",
+        "gateway": 11606104,
+        "op": 3942645847
+      },
+      {
+        "site": "actorSurface",
+        "gateway": 11606108,
+        "op": 3959281233
+      },
+      {
+        "site": "looseSurface",
+        "gateway": 11606112,
+        "op": 3959253011
+      },
+      {
+        "site": "searchSurface",
+        "gateway": 11606116,
+        "op": 3942646832
+      },
+      {
+        "site": "dropSurfaceStage",
+        "gateway": 11606120,
+        "op": 3958732976
+      },
+      {
+        "site": "dropSurfaceUnit",
+        "gateway": 11606124,
+        "op": 3959237358
+      },
+      {
+        "site": "lampColor",
+        "gateway": 11606092,
+        "op": 3959293999
+      },
+      {
+        "site": "npcRoute",
+        "gateway": 11606088,
+        "op": 3943081957
+      },
+      {
+        "site": "tableParent",
+        "gateway": 11606084,
+        "op": 3959283219
+      },
+      {
+        "site": "tableRegister",
+        "gateway": 11606080,
+        "op": 3959285232
+      },
+      {
+        "site": "queuedLoose",
+        "gateway": 11606076,
+        "op": 3942649178
+      },
+      {
+        "site": "pickupSoundCell",
+        "gateway": 11606072,
+        "op": 3942647992
+      },
+      {
+        "site": "campShift",
+        "gateway": 11606068,
+        "op": 3958741876
+      },
+      {
+        "site": "handItemEmpty",
+        "gateway": 11606064,
+        "op": 3958553299
+      },
+      {
+        "site": "roomStateSend",
+        "gateway": 11606164,
+        "op": 3958922470
+      },
+      {
+        "site": "dropSurfaceStage0x5992a0",
+        "gateway": 11606120,
+        "op": 3958732891
+      },
+      {
+        "site": "dropSurfaceUnit0x5992b8",
+        "gateway": 11606124,
+        "op": 3959237282
+      },
+      {
+        "site": "dropSurfaceUnit0x599364",
+        "gateway": 11606124,
+        "op": 3959237239
+      },
+      {
+        "site": "looseSurface0x5918c0",
+        "gateway": 11606112,
+        "op": 3959251818
+      },
+      {
+        "site": "looseSurface0x59b4c8",
+        "gateway": 11606112,
+        "op": 3959241832
+      },
+      {
+        "site": "groundLoad0x64fd9c",
+        "gateway": 11607992,
+        "op": 3958553726
+      },
+      {
+        "site": "campShift0x59b4e8",
+        "gateway": 11606068,
+        "op": 3958730697
+      },
+      {
+        "site": "npcStand",
+        "gateway": 11606088,
+        "op": 3943079077
+      },
+      {
+        "site": "playerStepAlt",
+        "gateway": 11606128,
+        "op": 3959362558
+      },
+      {
+        "site": "groundIconHover",
+        "gateway": 11608000,
+        "op": 3942863371
+      },
+      {
+        "site": "groundIconRelease",
+        "gateway": 11608000,
+        "op": 3942861738
+      },
+      {
+        "site": "dropSpecialArea",
+        "gateway": 11608004,
+        "op": 3958974160
+      },
+      {
+        "site": "slideState4",
+        "gateway": 11606516,
+        "op": 3959420855
+      },
+      {
+        "site": "slideState5",
+        "gateway": 11606516,
+        "op": 3959420902
+      },
+      {
+        "site": "alternateLinearInit",
+        "gateway": 11606252,
+        "op": 3942646151
+      },
+      {
+        "site": "itemBalloon",
+        "gateway": 11608012,
+        "op": 3959260801
+      },
+      {
+        "site": "chairEntry",
+        "gateway": 11607908,
+        "op": 3943518908
+      },
+      {
+        "site": "seatHeight",
+        "gateway": 11607904,
+        "op": 3942653360
+      },
+      {
+        "site": "seatRightSpan",
+        "gateway": 11607892,
+        "op": 3942650022
+      },
+      {
+        "site": "generalHeapCall",
+        "gateway": 11606572,
+        "op": 3942939127
+      }
+    ]
+  },
+  "modules": {
+    "ModuleIndoor": {
+      "crc": 3952672045
+    },
+    "ModuleFtr": {
+      "crc": 2275139703,
+      "sites": {
+        "registerFtr": 116096,
+        "initFtr": 119600,
+        "createFtr": 116176,
+        "orgel0": 96308,
+        "orgel1": 98244,
+        "orgelTable": 172648
+      }
+    }
+  },
+  "actionHash": 147691279,
+  "requiredSites": [
+    "actionProbeCall",
+    "actionTableLoad",
+    "actorCommand",
+    "actorPoolCall",
+    "actorSurface",
+    "actorTalkItem",
+    "actorTiles",
+    "actorTransition",
+    "alignedFreeBlock",
+    "animBankCall",
+    "appMemoryLimit",
+    "appMemoryUsed",
+    "appearReadyCall",
+    "appendPocketRow",
+    "areaContains",
+    "arenaBudget",
+    "audioFileLookup",
+    "audioHeapCtor",
+    "audioMessage",
+    "audioPowerRoom",
+    "audioStreamLookup",
+    "audioTalkState",
+    "bankHeapCall",
+    "bankVramFirst",
+    "bankVramSecond",
+    "bareCall",
+    "bedEntry",
+    "bedFloorCall",
+    "bindTop",
+    "blockedEntry",
+    "blockedRoom",
+    "buildStage",
+    "cameraLiteral",
+    "cameraSphere",
+    "campDropRoom",
+    "campDropScan",
+    "campDropShop",
+    "campMatrix",
+    "campShift",
+    "canDisplay",
+    "cancelSoundRequest",
+    "capacities",
+    "censusBegin",
+    "censusEnd",
+    "chairSitLookup",
+    "chairStandLookup",
+    "changeFurnitureState",
+    "changeSongLibrary",
+    "changeStereoItems",
+    "checkOrder",
+    "checkPlace",
+    "claimModelBank",
+    "clearLoose",
+    "clearStereoItems",
+    "clearTalkItems",
+    "collisionParam",
+    "commandStage",
+    "construct",
+    "contactFirstToggle",
+    "contactFloorToggle",
+    "contactGeometry",
+    "contactStageCall",
+    "contactTableLoad",
+    "contactTopToggle",
+    "copyTalkItem",
+    "createLoose",
+    "createModel",
+    "createMusicInstance",
+    "createRoomMusic",
+    "createRootHeap",
+    "croLoad0",
+    "croLoad1",
+    "croLoad2",
+    "croLoad3",
+    "designAccess",
+    "designCheck",
+    "designCreate0",
+    "designCreate1",
+    "designCreate2",
+    "designCreate3",
+    "designCreate4",
+    "designGround",
+    "designPlace",
+    "designRestricted",
+    "designRows",
+    "destroyCall",
+    "deviceAddress",
+    "deviceStart",
+    "displayCreateCall",
+    "displayDebitCall",
+    "displaySearchCall",
+    "drawScaleCall",
+    "drawScenes",
+    "drawStep",
+    "dropArea",
+    "dropMenu",
+    "dropSurfaceStage",
+    "dropSurfaceUnit",
+    "ejectCleanupCall",
+    "emptyDresser",
+    "emptyFg",
+    "endTalk",
+    "enqueueVisit",
+    "expAllocate",
+    "expFree",
+    "factory",
+    "factoryAccepts",
+    "fgHeap",
+    "fgModel",
+    "fieldAreaCall",
+    "fieldFg",
+    "fieldGain",
+    "fieldMatrix",
+    "fieldObject",
+    "fieldProcLiteral",
+    "fieldScan",
+    "findUnit",
+    "flatUnit",
+    "flowerCall",
+    "flowerIdle",
+    "flowerKind",
+    "flowerMaterial",
+    "flowerMotionEnd",
+    "forwardFloorToggle",
+    "forwardSwitch",
+    "forwardTopToggle",
+    "frameStep",
+    "freeRoamInput",
+    "fsFlags",
+    "fsMount",
+    "fsSession",
+    "furnitureOrigin",
+    "fwInit",
+    "fwPointer",
+    "fwSize",
+    "gameHeaps",
+    "gardenSave",
+    "generalArgs",
+    "generalCreate",
+    "getInfo",
+    "gfxRead",
+    "grabStageCall",
+    "groundCenter",
+    "groundLoad",
+    "groundOp",
+    "groundUnit",
+    "gyroidCall",
+    "gyroidKind",
+    "gyroidLookup",
+    "gyroidStage",
+    "handItemEmpty",
+    "header",
+    "heapAlloc",
+    "heapBudget",
+    "heapInitRoot",
+    "holdButton",
+    "imports",
+    "initModel",
+    "initializeRoomMusic",
+    "input",
+    "inputStep",
+    "instrumentNote",
+    "instrumentNoteBody",
+    "itemLighting",
+    "itemName",
+    "itemParam",
+    "itemTableStage",
+    "jumpBlock",
+    "lampColor",
+    "lampFade",
+    "layoutEntry",
+    "linearInitCall",
+    "listenerPosition",
+    "loadItemResource",
+    "loadStageCro",
+    "localNumber",
+    "localPlayerCall",
+    "lockedSpot",
+    "looseSurface",
+    "makeChildHeap",
+    "makeFootprint",
+    "makeSongItem",
+    "managerCalc",
+    "managerCapacityCall",
+    "markLoose",
+    "maxFurniture",
+    "maxHeapAllocation",
+    "menuAfter",
+    "menuCount",
+    "menuReturnCall",
+    "menuRoot",
+    "menuRow",
+    "menuSkip",
+    "menuSongLibrary",
+    "menuSongStage",
+    "menuStereoItems",
+    "menuTick",
+    "menuTitle",
+    "menuWriteStage",
+    "meshVisible",
+    "mixLiteral",
+    "modelMatrixCall",
+    "modelMeshes",
+    "moduleRequest",
+    "motionFloorCall",
+    "motionGateCall",
+    "moveHit",
+    "moveInit",
+    "moveMask",
+    "moveTest",
+    "multiPlayer",
+    "musicCalc",
+    "musicExit",
+    "musicInit",
+    "musicLoad",
+    "musicPredicate",
+    "musicStop",
+    "nativeDisplay",
+    "netHeapCtor",
+    "netHost",
+    "netProcess",
+    "netType",
+    "nextStereoItems",
+    "noDeviceInit",
+    "normalHeapBytes",
+    "npcFindFree",
+    "npcRoute",
+    "npcStand",
+    "npcStep",
+    "npcStepCall",
+    "npcWalkable",
+    "objectPosition",
+    "oldRow",
+    "oldTitle",
+    "orderActorTalk",
+    "orgelBaseId",
+    "orgelPlay",
+    "outdoorMatrixCall",
+    "outdoorReach",
+    "palette1",
+    "palette2",
+    "pattern0",
+    "pattern1",
+    "pattern2",
+    "pattern3",
+    "pattern4",
+    "pattern5",
+    "pattern6",
+    "pickupActionCall",
+    "pickupActorCenter",
+    "pickupArea",
+    "pickupCell",
+    "pickupCredit",
+    "pickupSound",
+    "pickupSoundCell",
+    "placeFloorCall",
+    "plain",
+    "plantCheck",
+    "plantGround",
+    "plantMenu",
+    "playPowerProbe",
+    "playSongLibrary",
+    "playStereoItems",
+    "playerActionCall",
+    "playerGrab",
+    "playerMotion",
+    "playerStep",
+    "playerStepAlt",
+    "playerStickCall",
+    "playerTile",
+    "pocketActionGate",
+    "pocketGround",
+    "pocketItemCall",
+    "pocketLockCall",
+    "pocketResume",
+    "powerSongLibrary",
+    "powerSongStage",
+    "powerStereoItems",
+    "prepareGyroid",
+    "prepareInstrument",
+    "previewBind",
+    "previewDraw",
+    "previewEnd",
+    "pullSoundCall",
+    "pushGateCall",
+    "queueStereoItems",
+    "queuedLoose",
+    "registerTop",
+    "releaseButton",
+    "releaseSwitch",
+    "reloadFn",
+    "reloadPocketIcon",
+    "removalShop",
+    "removeActor",
+    "removeLoose",
+    "requestPower",
+    "resetStereoItems",
+    "resolveLighting",
+    "resourceQuery",
+    "resourceSvc",
+    "resumeStereoItems",
+    "returnModelBank",
+    "roLoad",
+    "roomStateSend",
+    "rotateOffset",
+    "saveCommitCall",
+    "savePlayer",
+    "saving",
+    "sceneAnimCall",
+    "sceneAnimRelease",
+    "scenePointer",
+    "scrollStep",
+    "searchFurniture",
+    "searchSurface",
+    "seasonRead",
+    "seatFront",
+    "seatLanding",
+    "seatLeft",
+    "seatLeftSpan",
+    "seatRight",
+    "seatRightEdge",
+    "setModelColor",
+    "setupActorCall",
+    "sharedSound",
+    "shopForeground",
+    "showEntry",
+    "showTelop",
+    "slideSoundCall",
+    "songIndex",
+    "songKind",
+    "soundCapacityCall",
+    "soundFileAddress",
+    "soundHeapCreate",
+    "soundHeapCtor",
+    "soundHeapDtor",
+    "soundLoaded",
+    "soundRequest",
+    "soundRequestCtor",
+    "soundRequestDtor",
+    "speakerLoad",
+    "speakerPlay",
+    "speakerPlayCall",
+    "speakerRelease",
+    "speakerRequest",
+    "speakerStop",
+    "splitAlloc",
+    "splitDtor",
+    "splitInit",
+    "splitLoad",
+    "stageAudioBusy",
+    "stageFileRead",
+    "startGrip",
+    "startup",
+    "stateLookup",
+    "stateRepeatLookup",
+    "stateStage",
+    "stereoAbsent",
+    "stereoClockCall",
+    "stereoCommand",
+    "stereoPosition",
+    "stereoRecord",
+    "stereoUpdate",
+    "stopPowerProbe",
+    "stopProcess",
+    "stopSongStage",
+    "stopStereoItems",
+    "stopStereoVoice",
+    "storeStereoSelection",
+    "stringBuffer",
+    "stringTable",
+    "structureSlot",
+    "styleAccess",
+    "surfaceCheck",
+    "surfaceKind",
+    "surfaceManager",
+    "surfaceStage",
+    "swapDresser",
+    "switchBottom",
+    "switchProbe",
+    "switchTop",
+    "tabGate",
+    "tableParent",
+    "tableRegister",
+    "talkActor",
+    "talkDispatch",
+    "talkItemLiteral",
+    "throwSurface",
+    "touchPane",
+    "treeLock",
+    "treeUnlock",
+    "trigButton",
+    "triggerA",
+    "turnGateCall",
+    "turnStateCall",
+    "tvCommon",
+    "tvFirstAudio",
+    "tvHeapsGate",
+    "tvNewProgram",
+    "tvNext",
+    "tvResource",
+    "tvSecondAudio",
+    "tvSoundManager",
+    "tvUnload",
+    "unitAttribute",
+    "unitCount",
+    "unitOffset",
+    "unitReach",
+    "unloadStageCro",
+    "updateModel",
+    "upperRange",
+    "view",
+    "viewCall",
+    "villagerDraw",
+    "visitMessage",
+    "visitResume",
+    "visitorRejection",
+    "vramA",
+    "vramB",
+    "vramCreate",
+    "vsync",
+    "wallItem",
+    "waveInfoLookup",
+    "worldToUnit",
+    "writeCell",
+    "writeStereoItems"
+  ],
+  "requiredCallbacks": [
+    "blocked0",
+    "blocked1",
+    "blocked2",
+    "blocked3",
+    "grab0",
+    "grab1",
+    "grab10",
+    "grab11",
+    "grab12",
+    "grab13",
+    "grab14",
+    "grab15",
+    "grab16",
+    "grab17",
+    "grab18",
+    "grab19",
+    "grab2",
+    "grab20",
+    "grab21",
+    "grab22",
+    "grab23",
+    "grab3",
+    "grab4",
+    "grab5",
+    "grab6",
+    "grab7",
+    "grab8",
+    "grab9",
+    "pickup0",
+    "pickup1",
+    "pickup2"
+  ]
+}

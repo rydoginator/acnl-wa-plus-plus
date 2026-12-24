@@ -1,0 +1,9 @@
+ACNL 60 FPS experiment 2, GPL-2.0-or-later. Timing and layout based on
+VHBC's ACNLRecomp v2026.12.12, src/core/arm/recomp/native/hfps.cpp.
+https://github.com/VHBC/ACNLRecomp
+Modified for Outdoor Furniture 2026-12-22. Regional linking, native settings,
+frame-mode transitions and reduced cache. See ips/gameplay/fps.inc and settings.S.
+Modified for ACNL:WA++ 2026-12-23. Separate screen passes, menu transforms
+and opacity interpolation, and single-tick held-item updates.
+Combined IPS code is distributed under GPL-2.0-or-later. Original components
+retain their respective licenses. See LICENSE.

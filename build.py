@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Build an ACNL:WA++ IPS from a matched executable profile."""
+
+import argparse
+import hashlib
+import re
+import struct
+import sys
+import tempfile
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from tools import packed, regions
+from tools.ips import BASE, PBASE, PEND, branch, pack, require, run, symbols
+
+ROOT = Path(__file__).resolve().parent
+GAME = ROOT / "ips/gameplay"
+VERSION = (ROOT / "VERSION").read_text().strip()
+PROFILES = sorted(path.stem for path in regions.PROFILES.glob("*-*.json"))
+SOURCES = (
+    GAME / "payload.cpp", GAME / "runtime.cpp", GAME / "syscalls.S",
+    ROOT / "src/outdoor.cpp", ROOT / "src/native.cpp", ROOT / "src/native_fs.cpp",
+    ROOT / "src/native_placements.cpp", ROOT / "src/pocket.s", ROOT / "ips/pocket_inline.S",
+    ROOT / "ips/expanded/runtime.S", GAME / "settings.cpp", GAME / "settings.S",
+)
+NATIVE_CALLS = (
+    "construct", "vsync", "input", "view", "plain", "header", "trigButton",
+    "touchPane", "scrollStep", "heapAlloc", "fgModel", "oldRow", "splitInit", "splitLoad", "splitDtor", "gfxRead",
+)
+SETTINGS_HOOKS = {
+    "menuTitle": "settingsTitle", "menuRow": "settingsRow", "menuTick": "settingsTick",
+    "fwInit": "init", "frameStep": "frame", "drawStep": "draw", "inputStep": "system_step",
+    "layoutEntry": "layout", "showEntry": "show", "viewCall": "note", "bareCall": "bone",
+    "palette1": "paletteMatrix", "palette2": "rigidMatrix", "fgHeap": "fieldHeap",
+    "flowerCall": "flowerLookup", "flowerMaterial": "selectMaterial",
+    "topPass": "topPass", "bottomPass": "bottomPass", "endPass": "endPass",
+    "displaySlots": "displaySlots", "paneDraw": "drawPane", "layoutDone": "finishLayout",
+}
+
+
+def prepare_profile(work, profile, reference):
+    sites = profile["sites"]
+    # UlcdFramework::procDraw_ and swapBuffer_ have the same instruction
+    # layout in the matched images. Follow the two verified BLs from
+    # Layout::DrawSave through Drawer::Draw to Pane::MakeUniformDataSelf (slot 26).
+    swap = sites["inputStep"]
+    draw_call = sites["layoutEntry"] - 0xb20
+    layout = profile["layoutDraw"]
+    drawer = regions.branch_target(draw_call, layout["drawerCall"])
+    pane = regions.branch_target(drawer + 0x3c, layout["paneCall"])
+    require(pane + 0x34 == layout["uniformSite"], "Unrecognized NW pane dispatch")
+    sites.update(topPass=swap + 0x238, bottomPass=swap + 0x2a0, endPass=swap + 0x2d4,
+                 displaySlots=swap + 0xa4, paneDraw=pane + 0x34, layoutDone=draw_call + 0x40)
+    # Matched UI heap constructor and Old 3DS root-size selection in each image.
+    memory = profile["visitMemory"]
+    ui = memory["uiCall"]
+    require(ui == sites["vramA"] - 0xe8 and
+            sites["gameHeaps"] - memory["rootSelect"] in (0x60, 0x1cc),
+            "Unrecognized heap initialization")
+    sites["uiHeapInit"] = ui
+    sites.update(actionCommit=profile["actionCommit"], gripPermission=sites["blockedRoom"] - 0x350)
+    names = [*reference["recipe"]["sites"], "uiHeapInit", "actionCommit", "gripPermission"]
+    hook = dict(site="uiHeapInit", addr=ui, op=memory["uiOp"], gateway=packed.FIRST_GATE,
+                original=regions.branch_target(ui, memory["uiOp"]))
+    for entry in profile["hooks"]:
+        for key in ("gateway", "original"):
+            require(not packed.FIRST_GATE <= entry[key] < packed.FIRST_GATE + 20,
+                    "Visit gateway space already used")
+    # The commit call follows AcPlayer's action initializer. Its native
+    # target serializes the 38-byte player action, including pose and sequence.
+    commit = sites["actionCommit"]
+    require(sites["startGrip"] - commit == 0xa728, "Unmatched AcPlayer setter")
+    additions = [hook,
+        dict(site="actionCommit", addr=commit, op=0xeb00a5c2, gateway=packed.FIRST_GATE + 4,
+             original=regions.branch_target(commit, 0xeb00a5c2)),
+        dict(site="gripPermission", addr=sites["gripPermission"], op=0xe92d4010,
+             gateway=packed.FIRST_GATE + 8, original=packed.FIRST_GATE + 12)]
+    profile["hooks"][profile["primary"]:profile["primary"]] = additions
+    profile["primary"] += len(additions)
+    (work / "region.inc").write_text(regions.bindings(profile, reference))
+    addresses = ", ".join(hex(sites[name]) for name in names)
+    (work / "static_profile.inc").write_text(
+        "enum Site { " + ", ".join(names) + ", siteCount };\n"
+        'constexpr u32 staticSites[] __attribute__((section(".data.sites"))) = {'
+        + addresses + '};\n#include "sounds.inc"\n'
+    )
+    primary = profile["primary"]
+    hooks = profile["hooks"]
+    records, gates = packed.move_gates(hooks[:primary], work / "trampoline_table.hpp")
+    for hook in hooks[primary:]:
+        require(hook["op"] >> 24 == 0xEB, "Expected a shared ARM call")
+        address = hook["addr"]
+        records.append((address - BASE, branch(address, hook["gateway"], True)))
+    # HeapInit has separate Old/New paths. On Old transfer 0x98000
+    # from device to normal, accounting for it in all three size consumers.
+    # The matched root selector stores r1 at sp+8 on both paths.
+    linear = sites["linearInitCall"]
+    records.extend([
+        (linear + 0x24 - BASE, pack(0xe2410926)),  # sub r0,r1,#0x98000
+        (linear + 0x38 - BASE, pack(0xe2400812)),  # sub r0,r0,#0x120000 after 0x3000000
+        (memory["rootSelect"] - BASE, pack(0x02411926)),  # subeq r1,r1,#0x98000
+    ])
+    # The second song-menu multiplayer probe selects room packet 86.
+    # All matched revisions call the same predicate as roomStateSend here.
+    room = next(hook for hook in hooks if hook["site"] == "roomStateSend")
+    song_probe = sites["menuWriteStage"] + 0x2c
+    require(song_probe == sites["menuStereoItems"] - 0x84 and room["original"] == sites["multiPlayer"],
+            "Unrecognized stereo menu branch")
+    records.append((song_probe - BASE, branch(song_probe, room["gateway"], True)))
+    return records, gates
+
+
+# Keep the linker and the IPS writer on the same address or every menu hook lands a word off.
+def settings_start(sites):
+    # Japanese Census readers start on a four-byte boundary. Leave their
+    # first word untouched when the new section needs eight-byte alignment.
+    return (sites["censusBegin"] + 7) & ~7
+
+
+def link_payload(tools, work, profile):
+    sites = profile["sites"]
+    hook_count = len({hook["gateway"] for hook in profile["hooks"]})
+    flags = [
+        "--target=arm-none-eabi", "-march=armv6k", "-marm", "-mfpu=vfpv2", "-mfloat-abi=hard",
+        "-Oz", "-ffreestanding", "-fno-builtin", "-fno-exceptions", "-fno-rtti",
+        "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-fno-strict-aliasing",
+        "-fno-use-cxa-atexit", "-ffunction-sections", "-fdata-sections",
+        "-I" + str(work), "-I" + str(ROOT / "include"), "-I" + str(GAME),
+        "-include", str(work / "region.inc"), f"-DOF_HOOK_COUNT={hook_count}",
+        f'-DACNLWA_VERSION=u"{VERSION}"',
+        f'-DOF_FLOWER_SD_PATH="/luma/titles/{regions.title_id(profile)}/romfs/Fg/Bcres/Flowers.bin"',
+        f"-DOF_fwPointer={sites['fwPointer']:#x}", f"-DOF_scenePointer={sites['scenePointer']:#x}",
+    ]
+    objects = []
+    for source in SOURCES:
+        target = work / (source.stem + ".o" if source.suffix == ".cpp" else source.name + ".o")
+        options = ["-std=c++17", "-Wall", "-Wextra"] if source.suffix == ".cpp" else []
+        if source.stem in ("native_placements", "native_fs", "native"):
+            options.append("-mthumb")
+        # Plain assembly already uses linker symbols and needs no C preprocessor.
+        compile_flags = flags[:3] if source.suffix == ".s" else flags
+        run(tools.clang, *compile_flags, *options, "-c", source, "-o", target)
+        objects.append(target)
+
+    definitions = {name: sites[name] for name in NATIVE_CALLS}
+    definitions.update(
+        layout_continue=sites["layoutEntry"] + 4, show_continue=sites["showEntry"] + 4,
+        empty_uniform=sites["paneDraw"] + 0x64,
+        top_continue=sites["topPass"] + 4, bottom_continue=sites["bottomPass"] + 4,
+        draw_exit=sites["endPass"] + 4, display_continue=sites["displaySlots"] + 4,
+        native_visit_resume=sites["visitResume"], native_pocket_resume=sites["pocketResume"],
+        census_begin=settings_start(sites), census_end=sites["censusEnd"], payload_data=packed.DATA,
+    )
+    elf = work / "payload.elf"
+    run(tools.lld, "-flavor", "gnu", "-m", "armelf", "-T", GAME / "payload.ld",
+        "--no-undefined", "--gc-sections", "--icf=safe",
+        *(f"--defsym={name}={value:#x}" for name, value in definitions.items()),
+        *objects, "-o", elf)
+    addresses = symbols(tools.objdump, elf)
+    require(addresses["payload_entry"] == PBASE and addresses["payload_status"] == packed.DATA,
+            "Incorrect payload layout")
+    require(addresses["__payload_bss_end"] <= PEND, "BSS exceeds reserved space")
+    return elf, addresses
+
+
+def emit_patch(tools, work, profile, reference, assets):
+    records, gates = prepare_profile(work, profile, reference)
+    elf, addresses = link_payload(tools, work, profile)
+    sites = profile["sites"]
+
+    def section(name):
+        output = work / (name[1:] + ".bin")
+        run(tools.objcopy, "-O", "binary", "--only-section=" + name, elf, output)
+        return output.read_bytes()
+
+    flower_code = section(".flowers")
+    records.append((sites["oldRow"] - BASE, flower_code))
+    for site, symbol in (("splitAlloc", "flowerRequestAlloc"), ("seasonRead", "flowerRead")):
+        target = addresses[symbol]
+        require(sites["oldRow"] <= target < sites["oldRow"] + len(flower_code), "Flower hook ABI")
+        records.append((sites[site] - BASE, branch(sites[site], target, True)))
+    settings = section(".settings")
+    start, end = settings_start(sites), sites["censusEnd"]
+    require(0 < len(settings) <= end - start, "Settings overflow")
+    require(settings.count(b"OF3DPK00") == 1, "Missing flower option marker")
+    for text in ("ACNL:WA++", VERSION, "Top 60 FPS (beta)", "Bottom 60 FPS (beta)", "3D flowers (beta)"):
+        require(text.encode("utf-16-le") in settings, f"Missing menu string {text}")
+    if tools.flowers:
+        settings = settings.replace(b"OF3DPK00", b"OF3DPK01")
+    records.append((start - BASE, settings))
+    # Enable the Census tab, show five rows and keep independent pose histories.
+    for name, instruction in {"tabGate": 0xE3A00040, "menuCount": 0xE3A00005,
+                              "fwSize": 0xE3A00902}.items():
+        records.append((sites[name] - BASE, pack(instruction)))
+    records.append((sites["menuSkip"] - BASE, branch(sites["menuSkip"], sites["menuAfter"])))
+    # displaySlots preserves the selected bottom slot in r6 through both eye binds.
+    records.append((sites["inputStep"] + 0xd4 - BASE, pack(0xe596013c)))  # ldr r0,[r6,#316]
+    for site, symbol in SETTINGS_HOOKS.items():
+        target = addresses[symbol]
+        require(start <= target < end and target % 4 == 0, f"Invalid ARM target {symbol}")
+        link = site not in ("layoutEntry", "showEntry", "topPass", "bottomPass", "endPass", "displaySlots")
+        records.append((sites[site] - BASE, branch(sites[site], target, link)))
+
+    descriptor = section(".of_debug_api")
+    title = regions.title_id(profile)
+    require(struct.unpack("<14I", descriptor) == (0x3144464F, 1, 56, int(title[8:], 16)) + (0,) * 10,
+            "Invalid diagnostic descriptor")
+    # Publish only addresses of existing state. The optional 3GX observes
+    # these variables without adding a trace loop or file access to gameplay.
+    fields = ("displays", "held", "pendingTap", "guestScene", "animationReady",
+              "visitHeap", "indoorLoad", "outgoingPower", "received", "powerNotices")
+    pointers = []
+    for field in fields:
+        symbol = f"_ZN9furniture12_GLOBAL__N_1{len(field)}{field}E"
+        pointer = addresses.get(symbol, addresses.get(symbol + ".0", 0))
+        require(packed.DATA <= pointer < addresses["__payload_bss_end"], "Missing " + field)
+        pointers.append(pointer)
+    descriptor = struct.pack("<14I", 0x3144464F, 2, 56, int(title[8:], 16), *pointers)
+    sections = {PBASE: section(".text"), addresses["of_debug_api"]: descriptor,
+                packed.DATA: section(".data")}
+    require(packed.DATA + len(sections[packed.DATA]) <= addresses["__payload_bss_start"]
+            <= addresses["__payload_bss_end"], "Data overlaps BSS")
+    patch, _, chair_offset = packed.make_patch(
+        tools, work, profile, sections, profile["hooks"], records, gates, addresses)
+    if "Sound/FroggyChair.bcwar" in assets:
+        patch = enable_chair(patch, chair_offset)
+    return patch
+
+
+def enable_chair(patch, address):
+    position = 5
+    while position < len(patch) - 3:
+        start = int.from_bytes(patch[position:position + 3], "big")
+        length = int.from_bytes(patch[position + 3:position + 5], "big")
+        position += 5
+        if start <= address <= start + length - 4:
+            index = position + address - start
+            require(patch[index:index + 4] == pack(0x4F464300), "Invalid chair flag")
+            return patch[:index] + b"\x01" + patch[index + 1:]
+        position += length
+    raise ValueError("Chair flag missing from IPS")
+
+
+# Leave the game files on the builder's machine unless they asked for a personal build.
+def local_assets(options):
+    assets = {}
+    if options.chair:
+        waves = options.chair.read_bytes()
+        require(len(waves) == 0x38A0 and waves[:4] == b"CWAR" and
+                struct.unpack_from("<I", waves, 12)[0] == len(waves), "Unexpected chair archive")
+        assets["Sound/FroggyChair.bcwar"] = waves
+    if options.flowers:
+        folder = ROOT / "build/private-flowers/settings/romfs"
+        name = "Fg/Bcres/Flowers.bin"
+        data = (folder / name).read_bytes()
+        require(hashlib.sha256(data).hexdigest() ==
+                "db6c75dd1d5cae4f40553d863278ad5e4f4f029228e4ad15a86ff44ab6d84e61",
+                "Regenerate Flowers.bin using tools/stage_flowers.py")
+        assets[name] = data
+    return assets
+
+
+def individual_profiles():
+    """Use exact executable TIDs. An update-only game also accepts its install TID."""
+    by_tid = {}
+    for name in PROFILES:
+        profile, _ = regions.load(name)
+        tid = profile["title"]
+        require(tid not in by_tid, f"Multiple revisions for {tid}. Select by --code instead.")
+        by_tid[tid] = profile
+    for profile in list(by_tid.values()):
+        by_tid.setdefault(regions.title_id(profile), profile)
+    return by_tid
+
+
+def regional_profiles():
+    """Luma and Azahar allow one code.ips per base title ID."""
+    selected = {}
+    for name in PROFILES:
+        profile, _ = regions.load(name)
+        title = regions.title_id(profile)
+        version = int(profile["version"], 16)
+        if title in selected:
+            previous, other = selected[title]
+            require(version != previous, f"Ambiguous revision for {title}: {other}, {name}")
+            if version < previous:
+                continue
+        selected[title] = (version, name)
+    return sorted(name for _, name in selected.values())
+
+
+def install_files(title, patch, assets):
+    luma = f"luma/titles/{title}"
+    azahar = f"load/mods/{title}"
+    files = {f"{luma}/code.ips": patch, f"{azahar}/exefs/code.ips": patch}
+    for path, content in assets.items():
+        for base in (luma, azahar):
+            files[f"{base}/romfs/{path}"] = content
+    return files
+
+
+def package(name, files, personal):
+    output = ROOT / "dist" / ("personal" if personal else "release")
+    output.mkdir(parents=True, exist_ok=True)
+    if name != "all-regions":
+        for path, content in files.items():
+            destination = output / name / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(content)
+    archive = output / f"ACNL-WA-PlusPlus-{VERSION}-{name}.zip"
+    with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:
+        for path, content in sorted(files.items()):
+            bundle.writestr(path, content)
+        bundle.write(ROOT / "README.md", "README.md")
+        bundle.write(ROOT / "LICENSE", "LICENSE")
+        for notice in sorted((ROOT / "notices").iterdir()):
+            if notice.is_file():
+                bundle.write(notice, f"notices/{notice.name}")
+        for image in ("green.png", "white.png", "azahar_user.png"):
+            path = ROOT / "resources" / image
+            if path.is_file():
+                bundle.write(path, f"resources/{image}")
+    print(archive.relative_to(ROOT), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tid", type=str.upper, default="0004000000086300",
+                      help="Build one title ID from --list (default: %(default)s)")
+    mode.add_argument("--all-regions", action="store_true",
+                      help="Build one ZIP with the newest matched revision per title ID")
+    mode.add_argument("--code", type=Path, help="Select by SHA-256 of decompressed code.bin")
+    mode.add_argument("--list", action="store_true", help="List supported titles and executable hashes")
+    parser.add_argument("--flowers", action="store_true", help="Use the locally generated Flowers.bin")
+    parser.add_argument("--chair", type=Path, help="Local FroggyChair.bcwar file")
+    parser.add_argument("--clang", default="clang")
+    parser.add_argument("--lld", default="ld.lld.exe" if sys.platform == "win32" else "ld.lld")
+    parser.add_argument("--objdump", default="llvm-objdump")
+    parser.add_argument("--objcopy", default="llvm-objcopy")
+    options = parser.parse_args()
+    require(re.fullmatch(r"\d+\.\d+\.\d+", VERSION), "Invalid VERSION")
+    if options.list:
+        print("TID               Revision                  SHA-256")
+        for tid, profile in sorted(individual_profiles().items()):
+            print(f"{tid}  {profile['name']:<24}  {profile['sha']}")
+        return
+    if options.all_regions:
+        names = regional_profiles()
+    elif options.code:
+        digest = hashlib.sha256(options.code.read_bytes()).hexdigest()
+        names = [name for name in PROFILES if regions.load(name)[0]["sha"] == digest]
+        if len(names) != 1:
+            parser.error(f"No unique matching executable profile for {digest}")
+    else:
+        if not re.fullmatch(r"[0-9A-F]{16}", options.tid):
+            parser.error("--tid requires a 16-digit hexadecimal title ID. See --list.")
+        profile = individual_profiles().get(options.tid)
+        if profile is None:
+            parser.error(f"Unsupported title ID {options.tid}. See --list.")
+        names = [profile["name"]]
+    assets = local_assets(options)
+    build = ROOT / "build"
+    build.mkdir(exist_ok=True)
+    files = {}
+    for name in names:
+        profile, reference = regions.load(name)
+        title = regions.title_id(profile)
+        print(f"Building {name} for {title}", flush=True)
+        with tempfile.TemporaryDirectory(dir=build) as work:
+            patch = emit_patch(options, Path(work), profile, reference, assets)
+        entries = install_files(title, patch, assets)
+        require(files.keys().isdisjoint(entries), f"Duplicate install path for {title}")
+        files.update(entries)
+    package("all-regions" if options.all_regions else names[0], files, bool(assets))
+
+
+if __name__ == "__main__":
+    main()
