@@ -16,6 +16,9 @@ from tools.ips import BASE, PBASE, PEND, branch, pack, require, run, symbols
 ROOT = Path(__file__).resolve().parent
 GAME = ROOT / "ips/gameplay"
 VERSION = (ROOT / "VERSION").read_text().strip()
+FLOWERS = "Fg/Bcres/Flowers.bin"
+CHAIR = "Sound/FroggyChair.bcwar"
+LEGACY_CHAIR_SHA256 = "fcfb8b2639fb78e515544ee43da6438943e20aa68dbeb4f9529f41a47ed4620a"
 PROFILES = sorted(path.stem for path in regions.PROFILES.glob("*-*.json"))
 SOURCES = (
     GAME / "payload.cpp", GAME / "runtime.cpp", GAME / "syscalls.S",
@@ -185,7 +188,7 @@ def emit_patch(tools, work, profile, reference, assets):
     require(settings.count(b"OF3DPK00") == 1, "Missing flower option marker")
     for text in ("ACNL:WA++", VERSION, "Top 60 FPS (beta)", "Bottom 60 FPS (beta)", "3D flowers (beta)"):
         require(text.encode("utf-16-le") in settings, f"Missing menu string {text}")
-    if tools.flowers:
+    if FLOWERS in assets:
         settings = settings.replace(b"OF3DPK00", b"OF3DPK01")
     records.append((start - BASE, settings))
     # Enable the Census tab, show five rows and keep independent pose histories.
@@ -222,7 +225,7 @@ def emit_patch(tools, work, profile, reference, assets):
             <= addresses["__payload_bss_end"], "Data overlaps BSS")
     patch, _, chair_offset = packed.make_patch(
         tools, work, profile, sections, profile["hooks"], records, gates, addresses)
-    if "Sound/FroggyChair.bcwar" in assets:
+    if CHAIR in assets:
         patch = enable_chair(patch, chair_offset)
     return patch
 
@@ -241,22 +244,51 @@ def enable_chair(patch, address):
     raise ValueError("Chair flag missing from IPS")
 
 
-# Leave the game files on the builder's machine unless they asked for a personal build.
+def find_asset(name):
+    # Only collect overrides used by the IPS. Never copy a full game extraction.
+    for root in ("romfs", "resources/romfs", "build/romfs", "build/private-flowers/settings/romfs"):
+        path = ROOT / root / name
+        if path.is_file():
+            return path
+    if name == CHAIR:
+        # Older personal builds staged the chair inside a per-title RomFS.
+        # Only accept the known archive here, never an arbitrary cached override.
+        for path in sorted((ROOT / "build").glob(f"**/romfs/{CHAIR}")):
+            if not path.is_file() or path.stat().st_size != 0x38A0:
+                continue
+            if hashlib.sha256(path.read_bytes()).hexdigest() == LEGACY_CHAIR_SHA256:
+                return path
+    return None
+
+
 def local_assets(options):
+    if options.ips_only:
+        return {}
     assets = {}
-    if options.chair:
-        waves = options.chair.read_bytes()
-        require(len(waves) == 0x38A0 and waves[:4] == b"CWAR" and
-                struct.unpack_from("<I", waves, 12)[0] == len(waves), "Unexpected chair archive")
-        assets["Sound/FroggyChair.bcwar"] = waves
-    if options.flowers:
-        folder = ROOT / "build/private-flowers/settings/romfs"
-        name = "Fg/Bcres/Flowers.bin"
-        data = (folder / name).read_bytes()
+    flowers = find_asset(FLOWERS)
+    if flowers:
+        data = flowers.read_bytes()
         require(hashlib.sha256(data).hexdigest() ==
                 "db6c75dd1d5cae4f40553d863278ad5e4f4f029228e4ad15a86ff44ab6d84e61",
-                "Regenerate Flowers.bin using tools/stage_flowers.py")
-        assets[name] = data
+                f"Invalid {flowers}. Regenerate Flowers.bin using tools/stage_flowers.py")
+        assets[FLOWERS] = data
+    elif options.flowers:
+        raise ValueError("Missing Flowers.bin. Run python tools/stage_flowers.py PATH first.")
+    else:
+        print("Flowers.bin missing. 3D flowers disabled. Run python tools/stage_flowers.py PATH.",
+              file=sys.stderr)
+
+    chair = options.chair or find_asset(CHAIR)
+    if chair:
+        waves = chair.read_bytes()
+        require(len(waves) == 0x38A0 and waves[:4] == b"CWAR" and
+                struct.unpack_from("<I", waves, 12)[0] == len(waves), f"Invalid chair archive: {chair}")
+        assets[CHAIR] = waves
+    else:
+        print(f"FroggyChair.bcwar missing. Add romfs/{CHAIR} or use --chair PATH.", file=sys.stderr)
+
+    for name in assets:
+        print(f"Including romfs/{name} for Luma3DS and Azahar", flush=True)
     return assets
 
 
@@ -332,7 +364,8 @@ def main():
                       help="Build one ZIP with the newest matched revision per title ID")
     mode.add_argument("--code", type=Path, help="Select by SHA-256 of decompressed code.bin")
     mode.add_argument("--list", action="store_true", help="List supported titles and executable hashes")
-    parser.add_argument("--flowers", action="store_true", help="Use the locally generated Flowers.bin")
+    parser.add_argument("--ips-only", action="store_true", help="Omit local RomFS files and their IPS features")
+    parser.add_argument("--flowers", action="store_true", help="Require the locally generated Flowers.bin")
     parser.add_argument("--chair", type=Path, help="Local FroggyChair.bcwar file")
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--lld", default="ld.lld.exe" if sys.platform == "win32" else "ld.lld")
@@ -359,7 +392,12 @@ def main():
         if profile is None:
             parser.error(f"Unsupported title ID {options.tid}. See --list.")
         names = [profile["name"]]
-    assets = local_assets(options)
+    if options.ips_only and (options.flowers or options.chair):
+        parser.error("--ips-only cannot be combined with --flowers or --chair")
+    try:
+        assets = local_assets(options)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     files = {}

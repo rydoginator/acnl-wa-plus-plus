@@ -24,12 +24,12 @@ Green indicates a matching build. White indicates no matching build.
 <details>
 <summary>Show title IDs (TIDs) for individual builds</summary>
 
-| Region | Original with update | Welcome amiibo base | Welcome amiibo update |
+| Region | Original | Welcome amiibo base 
 | --- | --- | --- | --- |
-| USA | `0004000000086300` | `0004000000198E00` | Unmatched |
-| Europe | `0004000000086400` | `0004000000198F00` | `0004000E00198F00` |
-| Japan | `0004000000086200` | `0004000000198D00` | `0004000E00198D00` |
-| Korea | `0004000000086500` | `0004000000199000` | `0004000E00199000` |
+| USA | `0004000000086300` | `0004000000198E00` |
+| Europe | `0004000000086400` | `0004000000198F00` | 
+| Japan | `0004000000086200` | `0004000000198D00` | 
+| Korea | `0004000000086500` | `0004000000199000` | 
 
 </details>
 
@@ -74,13 +74,15 @@ python build.py --tid 0004000000086300
 python build.py --all-regions
 ```
 
-`--all-regions` creates `dist/release/ACNL-WA-PlusPlus-<version>-all-regions.zip`. Drag `luma` to the SD card root or `load` to the Azahar user folder.
+`--all-regions` creates one ZIP for all supported regions. Drag `luma` to the SD card root or `load` to the Azahar user folder.
+
+The builder automatically includes local `romfs/Fg/Bcres/Flowers.bin` and `romfs/Sound/FroggyChair.bcwar` in both folders. Builds with local assets go to `dist/personal/`. Keep them private. Use `--ips-only` for a patch-only ZIP in `dist/release/`.
 
 For an individual build, copy the TID for your region and edition from the [title ID table](#choose-your-build). The original edition accepts either its game TID or its update TID. For the separately sold Welcome amiibo edition, use the update TID if you installed the update. The ZIP uses the game TID for both install paths.
 
 To select a profile by SHA-256, run `python build.py --code PATH` with your decompressed executable. Unknown revisions are rejected.
 
-Optional personal builds can use `--chair PATH` with a compatible FroggyChair.bcwar. For 3D flowers, run `python tools/stage_flowers.py PATH` with your local extraction containing `Base/romfs` and `1.5/romfs`, then build with `--flowers`. Keep `dist/personal/` and extracted resources private.
+To generate the flower pack, run `python tools/stage_flowers.py PATH` with your local extraction containing `Base/romfs` and `1.5/romfs`. The builder picks up the generated pack automatically. Use `--flowers` to require it or `--chair PATH` to select a different compatible chair archive. If neither asset is available, the builder warns and creates a patch-only ZIP.
 
 ## Technical specifications
 
