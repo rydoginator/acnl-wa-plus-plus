@@ -75,6 +75,39 @@ selectMaterial:
  movhs r3,#0
  bx lr
 
+@ Vapecord expands FontHeap before the framework creates graphicHeap.
+@ Only on the smaller device root, cover the visitor module from graphics
+@ headroom so SystemHeap can still serve dialogue and menu allocations.
+@ sead::Heap has size at +0x20 and parent at +0x24.
+.equ visitBytes, 0x98000
+.global createGraphicsHeap
+.type createGraphicsHeap,%function
+createGraphicsHeap:
+ push {r4,lr}
+ ldr ip,=0x6af000
+ cmp r0,ip
+ bne 1f
+ cmp r2,#0
+ beq 1f
+ ldr r4,[r2,#0x20]
+ ldr ip,=(0x31b8000 - visitBytes)
+ cmp r4,ip
+ bne 1f
+ ldr ip,=fontHeapSlot
+ ldr ip,[ip]
+ cmp ip,#0
+ beq 1f
+ ldr r4,[ip,#0x24]
+ cmp r4,r2
+ ldreq r4,[ip,#0x20]
+ ldreq ip,=0x169000
+ cmpeq r4,ip
+ subeq r0,r0,#visitBytes
+1:
+ pop {r4,lr}
+ b makeChildHeap
+.ltorg
+
 .section .of_flowers,"ax",%progbits
 .arm
 .global flowerRequestAlloc

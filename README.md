@@ -107,7 +107,7 @@ These numbers are from the USA original update, title `0004000000086300`. The co
 | Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,204 | 52 |
 | Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | — |
 | Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,200 | 872 |
-| Census settings, screen hooks and file access | `0x005D10F8` | 5,808 | 5,685 | 123 |
+| Census settings, screen hooks, heap setup and file access | `0x005D10F8` | 5,808 | 5,789 | 19 |
 | Flower reader and player model lookup | `0x002CB9E8` | 1,224 | 1,184 | 40 |
 
 The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,148 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
@@ -165,6 +165,8 @@ Old 3DS uses the stock application memory budget. New 3DS checks the actual appl
 The allocator retries smaller sizes if contiguous memory is scarce. A separate optional 1,216 KiB reservation provides space for the visitor heap, leaving one 4 KiB page for native tasks. None of these allocations increases the IPS code limit.
 
 **Letters and catalog menus** share the native 3,776 KiB UI heap. Reading a letter requires room for the stationery archive and a second 128 KiB image at the same time. WA++ keeps the full UI heap on both systems.
+
+**Vapecord** expands the font heap to 1,444 KiB. When WA++ detects that size on the smaller device root, it reduces `graphicHeap` from 6,844 to 6,236 KiB at startup. This leaves 608 KiB more for `SystemHeap`, which allocates dialogue text. Other heap layouts keep the original graphics budget.
 
 **Opening the gate** leaves a 60 KiB shadow allocation pending on the stage heap. On Old 3DS, WA++ still transfers 608 KiB from device to normal memory for the indoor module. It loads the 265 KiB grip animation bank into the existing `SystemDebugRootHeap` if the heap matches and has enough contiguous space. The fallback uses `SystemHeap` only if it can leave 256 KiB free. The native request frees the bank on teardown. Extended New 3DS sessions still use the visitor heap.
 

@@ -1970,7 +1970,7 @@
     ]
   },
   "name": "jpn-wa-update-1810",
-  "visitMemory": {"rootSelect": 1165300, "uiCall": 6382744, "uiOp": 3959245653}
+  "visitMemory": {"rootSelect": 1165300, "uiCall": 6382744, "uiOp": 3959245653, "graphicsInitOp": 3942646773, "graphicsHeapOp": 3943130291, "fontHeapSlot": 9747604}
 ,"actionCommit":6604804,"sendAction":6038964,"actionTableFlags":8657952,
   "layoutDraw": {"drawerCall": 3959274112, "paneCall": 3943272657, "uniformSite": 7583024}
 }

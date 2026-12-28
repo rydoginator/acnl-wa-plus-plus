@@ -29,6 +29,7 @@ SOURCES = (
 NATIVE_CALLS = (
     "construct", "vsync", "input", "view", "plain", "header", "trigButton",
     "touchPane", "scrollStep", "heapAlloc", "fgModel", "oldRow", "splitInit", "splitLoad", "splitDtor", "gfxRead",
+    "makeChildHeap", "fontHeapSlot",
 )
 SETTINGS_HOOKS = {
     "menuTitle": "settingsTitle", "menuRow": "settingsRow", "menuTick": "settingsTick",
@@ -38,6 +39,7 @@ SETTINGS_HOOKS = {
     "flowerCall": "flowerLookup", "flowerMaterial": "selectMaterial",
     "topPass": "topPass", "bottomPass": "bottomPass", "endPass": "endPass",
     "displaySlots": "displaySlots", "paneDraw": "drawPane", "layoutDone": "finishLayout",
+    "graphicsHeapCall": "createGraphicsHeap",
 }
 
 
@@ -61,6 +63,13 @@ def prepare_profile(work, profile, reference):
             sites["gameHeaps"] - memory["rootSelect"] in (0x60, 0x1cc),
             "Unrecognized heap initialization")
     sites["uiHeapInit"] = ui
+    # Follow the framework's graphics initializer to its graphicHeap creation.
+    graphics_init = regions.branch_target(sites["fwSize"] - 0x64, memory["graphicsInitOp"])
+    graphics_call = graphics_init + 0x30
+    require(regions.branch_target(graphics_call, memory["graphicsHeapOp"]) == sites["makeChildHeap"]
+            and memory["fontHeapSlot"] == sites["fwPointer"] + 0x2c0,
+            "Unrecognized graphics or font heap initialization")
+    sites.update(graphicsHeapCall=graphics_call, fontHeapSlot=memory["fontHeapSlot"])
     sites.update(actionCommit=profile["actionCommit"], gripPermission=sites["blockedRoom"] - 0x350)
     names = [*reference["recipe"]["sites"], "uiHeapInit", "actionCommit", "gripPermission"]
     hook = dict(site="uiHeapInit", addr=ui, op=memory["uiOp"], gateway=packed.FIRST_GATE,
