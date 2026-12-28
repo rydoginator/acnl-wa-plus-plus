@@ -2,11 +2,11 @@
 #include "native_fs.hpp"
 
 // No framework filesystem, C++ heap, or dresser references in this unit.
-// Bank selection is bound to the game's actual secure-save generation.
+// Bank sequence belongs to the furniture file. A different garden can have any counter.
 namespace furniture::storage {
 namespace {
 using namespace fs;
-constexpr U32 Magic = 0x33464746, Version = 3, TempMagic = 0x54464746;
+constexpr U32 Magic = 0x33464746, LegacyVersion = 3, Version = 4, TempMagic = 0x54464746;
 constexpr const char* Files[] = {FieldFile, MainStreetFile,  IslandFile,
                                  CampFile,  "/ms_items.dat", "/cg_items.dat"};
 constexpr char PreviousPermanent[] = "/furniture.dat",
@@ -23,7 +23,7 @@ static_assert(sizeof(LegacyImage) == 1464);
 struct alignas(8) Image {
     U32 magic, version, count, checksum;
     U64 generation;
-    U32 sequence, reserved;
+    U32 sequence, owner; // Version 3 left this word at zero.
     Records records;
 };
 static_assert(sizeof(Image) == ImageBytes);
@@ -39,7 +39,7 @@ struct Store {
     unsigned index{};
     U32 lastError{}, freeBytes{}, count{};
     bool opened{}, writable{}, dirty{}, tempDirty{}, hasFile{}, staged{}, needsBaseline{},
-        tempCreated{}, room{};
+        tempCreated{}, room{}, oldName{};
     unsigned committedBank{}, stagedBank{}, tick{};
     U64 expectedGeneration{};
     U32 stagedSequence{};
@@ -120,19 +120,25 @@ void Store::PublishFree(U64 bytes) {
     __atomic_store_n(&freeBytes, bytes > 0xffffffffull ? 0xffffffffu : U32(bytes),
                      __ATOMIC_RELAXED);
 }
+// Garden_Plus::TownData1 is shared by all four residents, including at the title screen.
+// Hash the town ID and UTF-16 name. The last two bytes of TownID are unrelated flags.
+U32 TownKey() {
+    const auto* garden = reinterpret_cast<const uint8_t* (*)()>(OF_gardenSave)();
+    const U32 key = Hash(garden + 0x621b8, 20);
+    return key ? key : 1;
+}
 void Seal(Image& image, U32 magic, U64 generation, U32 sequence) {
     image.magic = magic;
-    image.version = Version;
+    image.version = image.owner ? Version : LegacyVersion;
     image.count = Capacity;
     image.generation = generation;
     image.sequence = sequence;
-    image.reserved = 0;
     image.checksum = 0;
     image.checksum = Hash(&image, sizeof(image));
 }
 bool Valid(Image& image, U32 magic, unsigned index) {
-    if (image.magic != magic || image.version != Version || image.count != Capacity ||
-        image.reserved)
+    if (image.magic != magic || image.count != Capacity ||
+        (image.version != Version && (image.version != LegacyVersion || image.owner)))
         return false;
     U32 sum = image.checksum;
     image.checksum = 0;
@@ -170,6 +176,16 @@ struct FileScope {
     U32 h{};
     Result Open(Archive archive, const char* p, U32 flags) {
         return OpenFile(archive, p, flags, h);
+    }
+    Result OpenPermanent(Archive archive, unsigned index, bool& legacy) {
+        auto result = Open(archive, Files[index], 1);
+        // Older town-only builds used this name. Keep both banks in place.
+        legacy = !index && Missing(result);
+        if (legacy) {
+            result = Open(archive, PreviousPermanent, 1);
+            legacy = !Failed(result);
+        }
+        return result;
     }
     Result Close() {
         if (!h)
@@ -231,10 +247,51 @@ void Store::Reset() {
     Error(0);
     PublishFree(0);
 }
+// The title and all six stores must agree on which copy survived the last save.
+// Leave the selected image in scratch so the title never opens a writable store.
+Result ReadBanks(FileScope& file, unsigned index, U64 garden, U32 owner, unsigned& best) {
+    auto result = Sized(file, PermanentBytes);
+    if (Failed(result))
+        return result;
+    bool blank = true;
+    best = 2;
+    U32 sequence = 0, checksum = 0;
+    for (unsigned bank = 0; bank < 2; ++bank) {
+        result = Read(file.h, bank * sizeof(Image), &candidate, sizeof(candidate));
+        if (Failed(result))
+            return result;
+        blank &= Blank(candidate);
+        if (!Valid(candidate, Magic, index))
+            continue;
+        // The town tag only helps identify an interrupted local save. Another
+        // town can legitimately be one ahead. Untagged banks can't tell us that.
+        if ((!candidate.owner || candidate.owner == owner) &&
+            candidate.generation == (garden == ~U64(0) ? 1 : garden + 1))
+            continue;
+        // Sequence keeps increasing across imports, even if the garden counter goes backwards.
+        if (best == 2 || int32_t(candidate.sequence - sequence) > 0) {
+            best = bank;
+            sequence = candidate.sequence;
+            checksum = candidate.checksum;
+        }
+    }
+    if (best == 2)
+        return blank ? 0 : BadFormat;
+    if (best == 0) {
+        result = Read(file.h, 0, &candidate, sizeof(candidate));
+        if (Failed(result))
+            return result;
+        if (candidate.checksum != checksum || !Valid(candidate, Magic, index))
+            return BadFormat;
+    }
+    return 0;
+}
 bool Store::Open(U64 generation) {
     if (opened)
         return writable && working.generation == generation;
+    const U32 owner = TownKey();
     Empty(generation);
+    working.owner = owner;
     ArchiveScope archive;
     auto r = archive.ReadSave();
     if (Failed(r))
@@ -244,21 +301,8 @@ bool Store::Open(U64 generation) {
     if (!Failed(r))
         PublishFree(free);
     FileScope f;
-    r = f.Open(archive.a, Files[index], 1);
+    r = f.OpenPermanent(archive.a, index, oldName);
     if (Missing(r)) {
-        // Check for legacy records before creating a new placement file.
-        if (index == 0) {
-            FileScope old;
-            const auto oldResult = old.Open(archive.a, PreviousPermanent, 1);
-            if (!Failed(oldResult)) {
-                constexpr char message[] =
-                    "OF SAVE rename furniture.dat to fg_furniture.dat offline\n";
-                Trace(message, sizeof(message) - 1);
-                return Error(BadFormat);
-            }
-            if (!Missing(oldResult))
-                return Error(oldResult);
-        }
         // Do not create an empty permanent file until the first real save.
         opened = true;
         hasFile = false;
@@ -273,32 +317,21 @@ bool Store::Open(U64 generation) {
     if (Failed(r))
         return Error(r);
     hasFile = true;
-    if (Failed(r = Sized(f, PermanentBytes)))
+    if (Failed(r = ReadBanks(f, index, generation, owner, committedBank)))
         return Error(r);
-    bool found = false, allBlank = true;
-    for (unsigned bank = 0; bank < 2; ++bank) {
-        if (Failed(r = Read(f.h, U64(bank) * sizeof(Image), &candidate, sizeof(candidate))))
-            return Error(r);
-        allBlank &= Blank(candidate);
-        if (!Valid(candidate, Magic, index) || candidate.generation != generation)
-            continue;
-        // The sequence can wrap. A bank numbered 0 can be newer than one numbered 0xffffffff.
-        if (!found || static_cast<int32_t>(candidate.sequence - working.sequence) > 0) {
-            Copy(&working, &candidate, sizeof(working));
-            committedBank = bank;
-            found = true;
-        }
-    }
-    // A blank image can result from interrupted initial creation. Other invalid
-    // or generation-mismatched images must never be silently replaced.
-    if (!found && !allBlank)
-        return Error(BadFormat);
-    if (!found) {
-        Empty(generation);
+    if (committedBank < 2)
+        Copy(&working, &candidate, sizeof(working));
+    else {
         committedBank = 0;
+        needsBaseline = true;
     }
+    // Only rebase the RAM copy. Even a save without a secure-value increment
+    // must write the recovered rows to the other bank before we switch sides.
+    dirty = working.generation != generation || working.owner != owner;
+    working.generation = generation;
+    working.owner = owner;
     opened = writable = room = true;
-    dirty = tempDirty = false;
+    tempDirty = false;
     PublishCount();
     Error(0);
     return true;
@@ -398,12 +431,8 @@ bool Store::Set(unsigned i, Record record) {
 }
 bool Store::PrepareCommit(U64 previous, U64 next) {
     staged = false;
-    if (!Open(previous))
-        return false;
-    if (!dirty && !hasFile)
-        return true;
-    // Save and continue can advance the town save even if nobody moved any furniture.
-    if (!dirty && previous == next)
+    // The caller checked all six stores before any writes. Advance even untouched files.
+    if (!dirty && (!hasFile || previous == next))
         return true;
     Archive archive;
     auto result = MountedSave(archive);
@@ -423,7 +452,7 @@ bool Store::PrepareCommit(U64 previous, U64 next) {
         needsBaseline = true;
         hasFile = true;
     }
-    if (Failed(result = file.Open(archive, Files[index], 3)))  // Read | write. We already created the file at its full size.
+    if (Failed(result = file.Open(archive, oldName ? PreviousPermanent : Files[index], 3)))
         return Error(result);
     if (Failed(result = Sized(file, PermanentBytes)))
         return Error(result);
@@ -431,6 +460,7 @@ bool Store::PrepareCommit(U64 previous, U64 next) {
         // Initial bank holds the pre-placement state. This preserves a valid
         // previous generation even on a filesystem without transactional IO.
         Zero(&candidate, sizeof(candidate));
+        candidate.owner = working.owner;
         Seal(candidate, Magic, previous, 0);
         if (Failed(result = WriteBank(file, 0, candidate)))
             return Error(result);
@@ -566,24 +596,10 @@ const Records& Rows() {
 const Records* TitleRows(uint64_t generation) {
     ArchiveScope archive;
     FileScope file;
-    if (!generation || Failed(archive.ReadSave()) || Failed(file.Open(archive.a, FieldFile, 1)) ||
-        Failed(Sized(file, PermanentBytes)))
-        return nullptr;
-    unsigned best = 2;
-    U32 sequence = 0;
-    for (unsigned bank = 0; bank < 2; ++bank) {
-        if (Failed(Read(file.h, U64(bank) * sizeof(Image), &candidate, sizeof(candidate))))
-            return nullptr;
-        if (candidate.generation == generation && Valid(candidate, Magic, 0) &&
-            (best == 2 || static_cast<int32_t>(candidate.sequence - sequence) > 0)) {
-            best = bank;
-            sequence = candidate.sequence;
-        }
-    }
-    if (best == 2)
-        return nullptr;
-    if (best == 0 && (Failed(Read(file.h, 0, &candidate, sizeof(candidate))) ||
-                      candidate.generation != generation || !Valid(candidate, Magic, 0)))
+    unsigned best;
+    bool legacy;
+    if (!generation || Failed(archive.ReadSave()) || Failed(file.OpenPermanent(archive.a, 0, legacy)) ||
+        Failed(ReadBanks(file, 0, generation, TownKey(), best)) || best == 2)
         return nullptr;
     return &candidate.records;
 }

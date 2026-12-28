@@ -60,7 +60,7 @@ def bindings(profile, reference):
         "actionHash": reference["actionHash"],
     }
     for name in ("capacities", "imports", "menuRoot", "fsSession", "fsFlags", "fsMount",
-                 "stringTable", "reloadFn"):
+                 "stringTable", "reloadFn", "gardenSave"):
         values[name] = sites[name]
     for name, module in reference["modules"].items():
         values[name + "CRC"] = module["crc"]

@@ -60,6 +60,16 @@ Back up your save and close the game. Remove conflicting code patches and old ex
 
 Launch the game normally and open **Census** to check the mod version. Avoid loading a savestate from a different build.
 
+### Switching between vanilla and WA++
+
+Save and close the game before disabling the patch. Vanilla leaves the furniture and item files alone. You can save in vanilla as often as you like, rename the town or import a furniture file from another town. Back up the entire save before editing or replacing any files.
+
+WA++ reads version 3 and 4 banks and uses the file's sequence number to pick the newest valid copy. The garden's counter can be higher or lower. Loading leaves both banks untouched. The next successful WA++ save updates all existing stores, including areas you didn't visit, and writes the current town tag. The old town filename `furniture.dat` still works when `fg_furniture.dat` is absent.
+
+The town tag helps identify interrupted writes. If a bank is exactly one native save ahead and has the current town's tag or no tag, WA++ treats it as pending and looks for the other bank. A version 3 import has no tag, so that one case is indistinguishable from an unfinished local save. A different town's tagged bank can load even at that counter. Temporary SD files never supply committed rows.
+
+If you edit a bank, recalculate its checksum. WA++ also checks the file size, format and records. A checksum catches accidental changes. Anyone can recalculate it, so only import files from sources you trust. Older WA++ builds may not read version 4 banks.
+
 ### Uninstall
 
 Pick up displayed items, save, and close the game. Remove the installed patch and any optional assets. Keep the furniture and item data files with your save.
@@ -86,21 +96,21 @@ To generate the flower pack, run `python tools/stage_flowers.py PATH` with your 
 
 ## Technical specifications
 
-These numbers are from the USA original update, title `0004000000086300`) on a real New Nintendo 3ds XL. The code sizes come from the ARM image. The scene budgets below come from the allocator code. Actual free memory changes as the game loads a town, event, visitor or building. One KiB is 1,024 bytes.
+These numbers are from the USA original update, title `0004000000086300`. The code sizes come from the ARM image. The scene budgets below come from the allocator code. Actual free memory changes as the game loads a town, event, visitor or building. One KiB is 1,024 bytes.
 
 ### How much code fits?
 
-**The main code area has 236 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
+**The main code area has 112 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
 
 | Area | Start address | Capacity in bytes | Used | Free |
 | --- | --- | ---: | ---: | ---: |
-| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,020 | 236 |
+| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,144 | 112 |
 | Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | — |
-| Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,268 | 804 |
+| Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,200 | 872 |
 | Census settings, screen hooks and file access | `0x005D10F8` | 5,808 | 5,645 | 163 |
 | Flower reader | `0x002CB9E8` | 1,224 | 1,152 | 72 |
 
-The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 95,964 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,804 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
+The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,088 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
 
 The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The extra memory is reserved at startup even when both switches are off.
 
