@@ -22,6 +22,9 @@ struct Pose {
     float previous[MatrixFloats], current[MatrixFloats];
     Byte previousAlpha, currentAlpha;
 };
+using PoseBucket = Pose[Ways];
+enum PlayerPart : Word { Head, Accessory, Cap, Helmet, CustomCap, WornFlower, PartCount };
+
 struct Layout {
     Byte* manager;
     Byte* item;
@@ -43,8 +46,9 @@ struct FrameState {
     bool flowersReady;
     Byte nativePackStatus;
     Word nativePackSize;
-    // One independent history for each player in a four-player town.
-    Pose playerHeads[4];
+    // Each player can submit a head, a hat and glasses in the same draw.
+    // Give each part four slots so they never compete with each other or scenery.
+    PoseBucket playerParts[PartCount];
     // The inventory and map must not evict a player's skeleton from the top screen.
     Pose bottomPoses[BucketCount][Ways];
 };
@@ -215,19 +219,43 @@ void draw(Byte* framework, FrameCallback render) {
 constexpr Word Rigid = 0;
 constexpr Word Skeleton = 1;
 constexpr Word Pane = 2;
+// CMDL names aren't necessarily word aligned. Read the prefix a byte at a time.
+static constexpr Word tag(const char* s) {
+    return Byte(s[0]) | (Byte(s[1]) << 8) | (Byte(s[2]) << 16) | (Word(Byte(s[3])) << 24);
+}
+
 // The rigid writer receives the live render object's matrix at +0x8c.
-// Player/head_mdl uses a rigid head attached to an interpolated skeleton.
-// Read the current CMDL only, never the address from a previous sample.
-static __attribute__((section(".of_pose"), noinline)) bool playerHead(const float* matrix) {
+// Only read the current CMDL. Its name offset is relative to the field itself.
+static __attribute__((section(".of_pose"), noinline, target("thumb")))
+PoseBucket& playerBucket(FrameState& state, const float* matrix, PoseBucket& fallback) {
     const auto* object = reinterpret_cast<const Byte*>(matrix) - 0x8c;
     const auto* model = pointerAt(object + 8);
     if (!model || *reinterpret_cast<const Word*>(model + 4) != 0x4c444d43) // CMDL
-        return false;
+        return fallback;
     const auto* field = model + 12;
-    const auto* name = field + *reinterpret_cast<const int*>(field);
-    return (name[0] == 'b' && ((name[1] == 'o' && name[2] == 'y') ||
-                              (name[1] == 'a' && name[2] == 'l' && name[3] == 'd'))) ||
-           (name[0] == 'g' && name[1] == 'i' && name[2] == 'r' && name[3] == 'l');
+    const auto* name = reinterpret_cast<const char*>(field + *reinterpret_cast<const int*>(field));
+    auto& parts = state.playerParts;
+    const Word prefix = tag(name);
+    constexpr Word boy = tag("boy"), cap = tag("cap_"), flowerCap = tag("_cap");
+    if ((prefix & 0xffffff) == boy)
+        return parts[Head];
+    switch (prefix) {
+    case tag("bald"):
+    case tag("girl"): return parts[Head];
+    case tag("acc_"): return parts[Accessory];
+    case cap: return parts[Cap];
+    case tag("hlmt"): return parts[Helmet];
+    case tag("myd_"):
+        if (tag(name + 4) == cap)
+            return parts[CustomCap];
+        break;
+    case tag("flw_"):
+        // Ground flowers share the prefix. Only the wearable model ends in _cap.
+        if (tag(name + __builtin_strlen(name) - 4) == flowerCap)
+            return parts[WornFlower];
+        break;
+    }
+    return fallback;
 }
 static Word priority(const Pose& pose, Word tick) {
     if (tick - pose.tick > 1)
@@ -243,10 +271,10 @@ static const float* sample(FrameState& state, const float* source, float* output
     // Rigid objects have varying strides and often share low address bits.
     const Word hashed = (address * 2654435769u) >> (32 - BucketBits);
     const Word bucketIndex = kind == Skeleton ? (address >> 4) % BucketCount : hashed;
-    // A full scenery bucket must never put the head a tick ahead of the body.
+    // Use the same previous and midpoint samples for the head and its attachments.
     auto& poses = state.drawing == BottomFrameRateOption ? state.bottomPoses : state.poses;
-    auto& bucket = kind == Rigid && state.drawing == FrameRateOption && playerHead(source)
-                       ? state.playerHeads : poses[bucketIndex];
+    auto& bucket = kind == Rigid && state.drawing == FrameRateOption
+                       ? playerBucket(state, source, poses[bucketIndex]) : poses[bucketIndex];
     Pose* entry = &bucket[0];
     const Word tick = state.tick;
     // Different skeletons can line up on the same four slots. On a miss

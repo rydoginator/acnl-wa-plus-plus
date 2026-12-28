@@ -65,7 +65,7 @@ body:
     id: mod-version
     attributes:
       label: Mod Version
-      placeholder: "0.1.0 or nightly commit"
+      placeholder: "0.0.2 or nightly commit"
     validations:
       required: true
 

@@ -107,12 +107,12 @@ These numbers are from the USA original update, title `0004000000086300`. The co
 | Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,144 | 112 |
 | Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | — |
 | Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,200 | 872 |
-| Census settings, screen hooks and file access | `0x005D10F8` | 5,808 | 5,645 | 163 |
-| Flower reader | `0x002CB9E8` | 1,224 | 1,152 | 72 |
+| Census settings, screen hooks and file access | `0x005D10F8` | 5,808 | 5,685 | 123 |
+| Flower reader and player model lookup | `0x002CB9E8` | 1,224 | 1,184 | 40 |
 
 The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,088 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
 
-The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The extra memory is reserved at startup even when both switches are off.
+The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The top screen reserves four transform histories per model group for heads, face accessories, caps, helmets, custom hats and worn flowers. This keeps scenery from evicting the previous pose of a pair of glasses between draws. The allocation stays at 32 KiB even when both switches are off.
 
 ### How the IPS starts
 
