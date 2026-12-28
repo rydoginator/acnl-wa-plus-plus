@@ -1148,7 +1148,31 @@ BankLoad loadAnimBank{};
 void (*releaseSceneAnims)(u8*){};
 
 of_std::atomic<bool> animationReady{false};
+
+// SystemTask::prepare creates SystemDebugRootHeap immediately before
+// SystemHeap. Both live for the whole task. Check the previous child in
+// sead::Heap::mChildren, including its sentinel, before using the sibling.
+OF_COMPACT void* VisitAnimationHeap() {
+    if (!systemHeap)
+        return nullptr;
+    const auto* system = static_cast<const u32*>(systemHeap);
+    constexpr u32 childList = 0x28, listNode = 0x38;
+    const u32 parent = system[0x24 / 4];
+    const u32 previous = system[listNode / 4];
+    if (!previous || previous == parent + childList)
+        return nullptr;
+    auto* sibling = reinterpret_cast<u32*>(previous - listNode);
+    if (sibling[0] != system[0] || sibling[0x24 / 4] != parent || sibling[0x20 / 4] != 0x4c800)
+        return nullptr;
+    const auto* name = reinterpret_cast<const char*>(sibling[0x14 / 4]);
+    return name && !of_std::strcmp(name, "SystemDebugRootHeap") ? sibling : nullptr;
+}
+
+OF_COMPACT __attribute__((noinline)) bool LoadTownAnimsImpl(u8* table, void* stageHeap);
 bool LoadTownAnims(u8* table, void* stageHeap) {
+    return LoadTownAnimsImpl(table, stageHeap);
+}
+OF_COMPACT bool LoadTownAnimsImpl(u8* table, void* stageHeap) {
     if (!loadSceneAnims(table, stageHeap))
         return false;
     if (!IsTown() || !RenderSession())
@@ -1158,22 +1182,25 @@ bool LoadTownAnims(u8* table, void* stageHeap) {
         return true;
     }
     // With the gate open, leave StageHeap alone. BsShadowMapMgr still needs
-    // a contiguous 0xf000 after the other town loads finish (Old 3DS dump 13).
+    // a contiguous 0xf000 after the other town loads finish. Otherwise, the native split request at 0x108 + 0x1c will fail.
     const bool visiting = FriendVisit();
-    auto* heap = visiting ? visitHeap : *reinterpret_cast<void**>(netHeapSlot);
     const bool smallVisit = visiting && visitExtra == smallVisitBytes;
-    if (smallVisit) {
-        // The read-only Indoor image needs normal pages. The grip archive
-        // can use device memory, as it does in a native house.
+    void* heap = visiting ? visitHeap : *reinterpret_cast<void**>(netHeapSlot);
+    // Bank 1's native split request is at 0x108 + 0x1c. Once submitted,
+    // keep the recorded owner (+0xcc) until the native destructor frees it.
+    const bool pending = table[0x20c] != 0;
+    if (smallVisit)
+        heap = pending ? *reinterpret_cast<void**>(table + 0x1f0) : VisitAnimationHeap();
+    // humanAnimIndoor.bcres is 271171 bytes. Keep the existing SystemHeap
+    // reserve if the idle sibling is unavailable or too fragmented.
+    constexpr u32 animationBytes = 0x42400;
+    const auto largest = At<u32 (*)(void*, int)>(maxHeapAllocation);
+    if (!heap || (!pending && largest(heap, 128) < animationBytes)) {
+        if (!smallVisit || pending || !systemHeap || largest(systemHeap, 128) < animationBytes + 0x40000) {
+            animationReady.store(false);
+            return true;
+        }
         heap = systemHeap;
-    }
-    // The native split request retains its allocation until bank teardown.
-    // Check capacity before submission, then let the same request finish.
-    const u32 required = 0x42400 + (smallVisit ? 0x40000 : 0);
-    if (!heap || (!table[0x20c] &&
-                  At<u32 (*)(void*, int)>(maxHeapAllocation)(heap, 128) < required)) {
-        animationReady.store(false);
-        return true;
     }
     const bool loaded = loadAnimBank(table, heap, 1);
     animationReady.store(loaded && (table[0x35e0] & 2));
@@ -1317,19 +1344,16 @@ void* FurnitureAudioParent() {
 }
 constexpr u32 bankBytes = 0x19000; // model bank, two 1000-byte VRAM control heaps and alignment
 of_std::atomic<u32> linearModelSize{};
+// Both layout allocators share 2D_UI_Heap. Letter setup needs the paper
+// archive and an aligned 0x20000-byte image in that heap at the same time.
+void InitUiHeap(u32 bytes, void* parent) {
+    systemHeap = parent;
+    OF_ORIGINAL(uiHeapInit, void, bytes, parent);
+}
 // The archive loader checks the entire wave allocation against the SDK
 // device arena (group 13C254, wave table 141320, sample 13F260).
 // Exchange the reservation only after HeapInit sampled committed memory.
 // The engine passes the original size to its own root at 11C7EC.
-// The Old 3DS town capture had 0x1263d4 free in 2D_UI and 0xad5d8
-// contiguous in its parent. Return 0x80000 to the parent, leaving the
-// original stage, graphics, sound and network budgets intact.
-void InitUiHeap(u32 bytes, void* parent) {
-    systemHeap = parent;
-    if (visitExtra == smallVisitBytes && bytes == 0x3b0000)
-        bytes -= 0x80000;
-    OF_ORIGINAL(uiHeapInit, void, bytes, parent);
-}
 u32 InitLinear(u32 bytes) {
     if (bytes == 0x3120000)
         visitExtra = smallVisitBytes;

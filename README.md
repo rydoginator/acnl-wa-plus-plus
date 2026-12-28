@@ -100,17 +100,17 @@ These numbers are from the USA original update, title `0004000000086300`. The co
 
 ### How much code fits?
 
-**The main code area has 112 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
+**The USA main code area has 52 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
 
 | Area | Start address | Capacity in bytes | Used | Free |
 | --- | --- | ---: | ---: | ---: |
-| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,144 | 112 |
+| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,204 | 52 |
 | Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | — |
 | Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,200 | 872 |
 | Census settings, screen hooks and file access | `0x005D10F8` | 5,808 | 5,685 | 123 |
 | Flower reader and player model lookup | `0x002CB9E8` | 1,224 | 1,184 | 40 |
 
-The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,088 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
+The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,148 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
 
 The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The top screen reserves four transform histories per model group for heads, face accessories, caps, helmets, custom hats and worn flowers. This keeps scenery from evicting the previous pose of a pair of glasses between draws. The allocation stays at 32 KiB even when both switches are off.
 
@@ -164,7 +164,9 @@ Old 3DS uses the stock application memory budget. New 3DS checks the actual appl
 
 The allocator retries smaller sizes if contiguous memory is scarce. A separate optional 1,216 KiB reservation provides space for the visitor heap, leaving one 4 KiB page for native tasks. None of these allocations increases the IPS code limit.
 
-**Why the gate matters.** When the player leaves the station, the native shadow manager still needs a contiguous 60 KiB block from `StageHeap`. My personal Old 3DS memory dump showed that request failing and the game reading through a null heap pointer. The gate-open path keeps the grip archive out of that heap. On Old 3DS the game transfers 608 KiB from device memory to normal memory for the indoor module and returns 512 KiB from the UI budget to its parent. The animation bank can use the parent when it has at least 521 KiB contiguous, leaving 256 KiB after the request. The extended New 3DS path uses its existing visitor heap. These figures need hardware testing across different menus and towns.
+**Letters and catalog menus** share the native 3,776 KiB UI heap. Reading a letter requires room for the stationery archive and a second 128 KiB image at the same time. WA++ keeps the full UI heap on both systems.
+
+**Opening the gate** leaves a 60 KiB shadow allocation pending on the stage heap. On Old 3DS, WA++ still transfers 608 KiB from device to normal memory for the indoor module. It loads the 265 KiB grip animation bank into the existing `SystemDebugRootHeap` if the heap matches and has enough contiguous space. The fallback uses `SystemHeap` only if it can leave 256 KiB free. The native request frees the bank on teardown. Extended New 3DS sessions still use the visitor heap.
 
 ## Special Thanks
 
