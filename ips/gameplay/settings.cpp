@@ -116,7 +116,7 @@ FLOWER_CODE void flowerRead(unsigned* loader, unsigned textures, unsigned vertic
         char name[21];
         for (unsigned i = 0; i < sizeof(name); ++i) name[i] = "Fg/Bcres/Flowers.bin"[i];
         const void* path[] = {reinterpret_cast<void*>(file[0x40/4]), name, reinterpret_cast<void*>(21)};  // FixedSafeString vtable, text and capacity including the null
-        // Use the field's heap for this read. The temporary file can go as soon as we've copied it.
+        // Release the temporary file after copying its data into the field heap.
         auto* heap = reinterpret_cast<void*>(loader[0xe8/4]);  // Field heap
         const bool complete = splitLoad(file, path, heap, 4);
         state->nativePackStatus = reinterpret_cast<Byte*>(file)[0xe8];  // Load status byte. 3 means done.
@@ -125,7 +125,6 @@ FLOWER_CODE void flowerRead(unsigned* loader, unsigned textures, unsigned vertic
         const bool merged = loaded && state->nativePackSize == flowerPackSize &&
                             mergeFlowers(src, loader[0xf0/4], reinterpret_cast<Word*>(file[0xd0/4]));
         splitDtor(file);
-        // Keep the result in the capture even when the game falls back to flat flowers.
         state->flowerResult = loaded ? (merged ? 0 : furniture::fs::BadFormat)
                                      : readFlowerSD(heap, src, loader[0xf0/4]);
         if (!furniture::fs::Failed(state->flowerResult)) {

@@ -20,9 +20,12 @@ FLOWERS = "Fg/Bcres/Flowers.bin"
 CHAIR = "Sound/FroggyChair.bcwar"
 LEGACY_CHAIR_SHA256 = "fcfb8b2639fb78e515544ee43da6438943e20aa68dbeb4f9529f41a47ed4620a"
 PROFILES = sorted(path.stem for path in regions.PROFILES.glob("*-*.json"))
+# Only this executable has been matched to the ModuleOutdoor tree initializer.
+TREE_SHA = "48b53900f83bf5cb0290707311662ba00652a204700aadcee390cee1927cea7e"
 SOURCES = (
-    GAME / "payload.cpp", GAME / "runtime.cpp", GAME / "syscalls.S",
-    ROOT / "src/outdoor.cpp", ROOT / "src/native.cpp", ROOT / "src/native_fs.cpp",
+    GAME / "payload.cpp", GAME / "runtime.cpp", GAME / "syscalls.S", GAME / "font.S",
+    ROOT / "src/outdoor.cpp", *sorted((ROOT / "src/outdoor").glob("*.cpp")),
+    ROOT / "src/native.cpp", ROOT / "src/native_fs.cpp",
     ROOT / "src/native_placements.cpp", ROOT / "src/pocket.s", ROOT / "ips/pocket_inline.S",
     ROOT / "ips/expanded/runtime.S", GAME / "settings.cpp", GAME / "settings.S",
 )
@@ -93,7 +96,7 @@ def prepare_profile(work, profile, reference):
     addresses = ", ".join(hex(sites[name]) for name in names)
     (work / "static_profile.inc").write_text(
         "enum Site { " + ", ".join(names) + ", siteCount };\n"
-        'constexpr u32 staticSites[] __attribute__((section(".data.sites"))) = {'
+        'inline constexpr u32 staticSites[] __attribute__((section(".data.sites"))) = {'
         + addresses + '};\n#include "sounds.inc"\n'
     )
     primary = profile["primary"]
@@ -144,9 +147,27 @@ def link_payload(tools, work, profile):
         f"-DOF_fwPointer={sites['fwPointer']:#x}", f"-DOF_scenePointer={sites['scenePointer']:#x}",
     ]
     objects = []
-    for source in SOURCES:
+    sources = SOURCES
+    trace = tools.trace_tree or tools.trace_town
+    usa = profile["sha"] == TREE_SHA
+    require(usa or not trace, "Town diagnostics require USA original update 1830")
+    if usa:
+        flags.append("-DOF_USA_FONT_REPORT")
+    if trace:
+        require(sites["heapAlloc"] == 0x317b74 and sites["splitAlloc"] == 0x56b7bc,
+                "Unexpected tree loader ABI")
+        sources += (GAME / "tree.S",)
+        flags.append("-DOF_TREE_HEAP")
+        if tools.trace_tree:
+            flags.append("-DOF_TRACE_TREE")
+    for source in sources:
         target = work / (source.stem + ".o" if source.suffix == ".cpp" else source.name + ".o")
         options = ["-std=c++17", "-Wall", "-Wextra"] if source.suffix == ".cpp" else []
+        # Preserve cross-file inlining in the fixed RX window. Keep the
+        # linker-script-selected native and settings objects outside LTO.
+        if source.parent.name == "outdoor" or source.name == "outdoor.cpp":
+            target = work / ("outdoor_" + source.stem + ".o")
+            options.append("-flto")
         if source.stem in ("native_placements", "native_fs", "native"):
             options.append("-mthumb")
         # Plain assembly already uses linker symbols and needs no C preprocessor.
@@ -163,10 +184,19 @@ def link_payload(tools, work, profile):
         native_visit_resume=sites["visitResume"], native_pocket_resume=sites["pocketResume"],
         census_begin=settings_start(sites), census_end=sites["censusEnd"], payload_data=packed.DATA,
     )
+    if usa:
+        definitions.update(native_set_font=0x4d9368)
+    if trace:
+        definitions.update(tree_resume=sites["heapAlloc"] + 0x60,
+                           submit_resume=0x56b2b4, prepare_resume=0x56b7b8)
+        if tools.trace_tree:
+            definitions.update(complete_resume=0x56b6a4)
     elf = work / "payload.elf"
     run(tools.lld, "-flavor", "gnu", "-m", "armelf", "-T", GAME / "payload.ld",
-        "--no-undefined", "--gc-sections", "--icf=safe",
+        "--no-undefined", "--gc-sections", "--icf=safe", "-u", "fontHeapReturn",
+        "-u", "initializeTownFurniture",
         *(f"--defsym={name}={value:#x}" for name, value in definitions.items()),
+        *(["-u", "treeCreated", "-u", "treeSubmit"] if trace else []),
         *objects, "-o", elf)
     addresses = symbols(tools.objdump, elf)
     require(addresses["payload_entry"] == PBASE and addresses["payload_status"] == packed.DATA,
@@ -184,6 +214,35 @@ def emit_patch(tools, work, profile, reference, assets):
         output = work / (name[1:] + ".bin")
         run(tools.objcopy, "-O", "binary", "--only-section=" + name, elf, output)
         return output.read_bytes()
+
+    # Matched POP {r4,pc} following the two regional MOVs in GetFontHeapSize.
+    # Leave the MOVs and the literal at +4 available to the 3GX loader.
+    site = profile["fontHeapReturn"]
+    require(site % 4 == 0 and BASE < site < profile["layout"]["ro"], "Invalid font return")
+    records.append((site - BASE, branch(site, addresses["fontHeapReturn"])))
+    # Only the BsFtrMgr vtable's Initialize slot. Other UtlBase<Base>
+    # subclasses, including the structure manager, keep their native dispatch.
+    init = profile["townInit"]
+    layout = profile["layout"]
+    target = addresses["initializeTownFurniture"]
+    require(layout["ro"] <= init["slot"] < layout["data"] and
+            BASE <= init["original"] < layout["ro"] and
+            layout["data"] <= init["structureState"] < layout["limit"] and
+            PBASE <= target < packed.FIRST_GATE and
+            not (target | init["slot"] | init["original"] | init["structureState"]) & 3,
+            "Invalid BsFtrMgr initialization binding")
+    records.append((init["slot"] - BASE, pack(target)))
+    if profile["sha"] == TREE_SHA:
+        # Preserve FontData::Load's original LR, including on a failed read.
+        records.append((0x52eeb8 - BASE, branch(0x52eeb8, addresses["reportFontLoad"], True)))
+    if tools.trace_tree or tools.trace_town:
+        # Branch without link. The native stack and LR stay intact for each veneer.
+        probes = [(sites["heapAlloc"] + 0x5c, "treeCreated"), (0x56b2b0, "treeSubmit"),
+                  (0x56b7b4, "treePrepare")]
+        if tools.trace_tree:
+            probes.append((0x56b6a0, "treeComplete"))
+        for site, symbol in probes:
+            records.append((site - BASE, branch(site, addresses[symbol])))
 
     flower_code = section(".flowers")
     records.append((sites["oldRow"] - BASE, flower_code))
@@ -223,7 +282,7 @@ def emit_patch(tools, work, profile, reference, assets):
               "visitHeap", "indoorLoad", "outgoingPower", "received", "powerNotices")
     pointers = []
     for field in fields:
-        symbol = f"_ZN9furniture12_GLOBAL__N_1{len(field)}{field}E"
+        symbol = f"_ZN9furniture{len(field)}{field}E"
         pointer = addresses.get(symbol, addresses.get(symbol + ".0", 0))
         require(packed.DATA <= pointer < addresses["__payload_bss_end"], "Missing " + field)
         pointers.append(pointer)
@@ -364,6 +423,11 @@ def main():
                       help="Build one ZIP with the newest matched revision per title ID")
     mode.add_argument("--code", type=Path, help="Select by SHA-256 of decompressed code.bin")
     mode.add_argument("--list", action="store_true", help="List supported titles and executable hashes")
+    trace = parser.add_mutually_exclusive_group()
+    trace.add_argument("--trace-tree", action="store_true",
+                       help="USA original 1830 only, log one tree resource load to SD")
+    trace.add_argument("--trace-town", action="store_true",
+                       help="USA original 1830 only, record structure allocation failures and resource paths")
     parser.add_argument("--ips-only", action="store_true", help="Omit local RomFS files and their IPS features")
     parser.add_argument("--flowers", action="store_true", help="Require the locally generated Flowers.bin")
     parser.add_argument("--chair", type=Path, help="Local FroggyChair.bcwar file")

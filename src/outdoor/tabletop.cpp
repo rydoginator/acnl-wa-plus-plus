@@ -1,3 +1,6 @@
+#include "outdoor/internal.hpp"
+
+namespace furniture {
 // Upper units belong to the logical placement, never to a model bank.
 OF_COMPACT unsigned SurfaceKind(const Item& item) {
     auto* entry = At<const u8* (*)(const Item*)>(itemParam)(&item);
@@ -87,14 +90,6 @@ int SurfaceCheck(Placement* out, int x, int z, u8 yaw, const Item* item, u8 laye
     out->layer = 1;
     return FitsSurface(*out) && AcresHaveRoom(*out) ? 0 : 4;
 }
-
-// SearchFtr supplies the exact five indoor targets for the player's
-// 16-sector angle. Its result buffer doubles as the scoped query token.
-struct SurfaceQuery {
-    u32 native[8];
-    Displayed* hit;
-    u8 hand;
-};
 SurfaceQuery* query{};
 int SearchSurface(void* out, int x, int z, u8 layer, const Center* pos, u16 yaw, u32 step,
                   u8 mode) {
@@ -140,3 +135,4 @@ bool DropSurfaceUnit(int x, int z) {
         return OF_ORIGINAL(dropSurfaceUnit, bool, x, z);
     return Support(x, z) && !AtUnit(x, z, nullptr, 1);
 }
+} // namespace furniture

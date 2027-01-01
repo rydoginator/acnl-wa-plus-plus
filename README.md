@@ -100,17 +100,17 @@ These numbers are from the USA original update, title `0004000000086300`. The co
 
 ### How much code fits?
 
-**The USA main code area has 52 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
+**The normal USA main code area has 800 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
 
 | Area | Start address | Capacity in bytes | Used | Free |
 | --- | --- | ---: | ---: | ---: |
-| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 96,204 | 52 |
-| Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | — |
-| Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,200 | 872 |
+| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 95,456 | 800 |
+| Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | â€” |
+| Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,268 | 804 |
 | Census settings, screen hooks, heap setup and file access | `0x005D10F8` | 5,808 | 5,789 | 19 |
 | Flower reader and player model lookup | `0x002CB9E8` | 1,224 | 1,184 | 40 |
 
-The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 96,148 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,736 initialized bytes and 121,464 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
+The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 95,400 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,800 initialized bytes and 121,468 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
 
 The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The top screen reserves four transform histories per model group for heads, face accessories, caps, helmets, custom hats and worn flowers. This keeps scenery from evicting the previous pose of a pair of glasses between draws. The allocation stays at 32 KiB even when both switches are off.
 
@@ -137,7 +137,7 @@ A chair can stay saved while its actor and model are unloaded. The placement tel
 | VRAM per bank | 26,000 bytes | The manager alternates 20,500 and 5,500 bytes between VRAM A and B. The capacity check keeps 192 KiB free on each side. |
 | Shared preview | 32 native tags | The expanded budget allows 90 KiB of workspace per tag plus bookkeeping. Actual heap requests vary by model. Matching placements can share a resource while keeping separate transforms. |
 
-The USA town capacity table allows **38 slots**. Main Street targets 16, the island 12 and each campground 20, including native occupants. The manager checks contiguous heap space and VRAM before requesting banks. On a stock-memory Old 3DS, town normally budgets three banks on the stage heap and up to two more on the structure heap. The expanded New 3DS path can move banks to a separate model heap. The installed actor count and available banks determine how many full actors the streamer can use.
+The USA town capacity table allows **38 slots**. Main Street targets 16, the island 12 and each campground 20, including native occupants. The manager checks contiguous heap space and VRAM before requesting banks. In an offline Old 3DS town, the furniture manager waits for houses and other native structures to finish loading before allocating model banks or TV resources. It still targets three stage banks and up to two additional banks based on the remaining contiguous structure heap. The expanded New 3DS path can move banks to a separate model heap. The installed actor count and available banks determine how many full actors the streamer can use.
 
 For example, five actor objects use 14,720 bytes. Five full banks budget another 500 KiB of RAM and 130,000 bytes of VRAM. Raising the actor count alone won't make 64 unique models fit on screen.
 
@@ -166,7 +166,6 @@ The allocator retries smaller sizes if contiguous memory is scarce. A separate o
 
 **Letters and catalog menus** share the native 3,776 KiB UI heap. Reading a letter requires room for the stationery archive and a second 128 KiB image at the same time. WA++ keeps the full UI heap on both systems.
 
-**Vapecord** expands the font heap to 1,444 KiB. When WA++ detects that size on the smaller device root, it reduces `graphicHeap` from 6,844 to 6,236 KiB at startup. This leaves 608 KiB more for `SystemHeap`, which allocates dialogue text. Other heap layouts keep the original graphics budget.
 
 **Opening the gate** leaves a 60 KiB shadow allocation pending on the stage heap. On Old 3DS, WA++ still transfers 608 KiB from device to normal memory for the indoor module. It loads the 265 KiB grip animation bank into the existing `SystemDebugRootHeap` if the heap matches and has enough contiguous space. The fallback uses `SystemHeap` only if it can leave 256 KiB free. The native request frees the bank on teardown. Extended New 3DS sessions still use the visitor heap.
 

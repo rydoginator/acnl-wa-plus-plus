@@ -1,173 +1,6 @@
-// Private GeneralObj resource. Never edit a game actor's graphics file.
-// CGFX pointers are offsets relative to the pointer field itself.
-u8* Relative(u8* field) {
-    const auto rel = *reinterpret_cast<s32*>(field);
-    return rel ? field + rel : nullptr;
-}
-u8* ModelData(u8* raw) {
-    auto* dict = Relative(raw + 32);
-    return dict ? Relative(dict + 40) : nullptr;
-}
-// The file is still private and unbound here. Keep DATA (materials,
-// animation, mesh order and transforms) in place and compact only IMAG.
-// A vertex with a rigid palette index is in that bone's local frame.
-// Only corners in the same cell AND frame can collapse together.
-// Match the native U8 palette and signed byte position layout. One
-// quantization per vertex, even when many triangles share the corner.
-struct LodCorner {
-    s8 xyz[3];
-    u8 bone;
-};
-constexpr float lodCell = 4.f;
-bool SnapCorner(LodCorner& out, const u8* src) {
-    const auto* v = reinterpret_cast<const float*>(src);
-    for (unsigned axis = 0; axis < 3; ++axis) {
-        const float value = v[axis] * (1.f / lodCell);
-        if (!(value >= -128.f && value <= 127.f))
-            return false;
-        out.xyz[axis] = s8(of_std::lround(value));
-    }
-    return true;
-}
-OF_COMPACT bool Collapsed(const LodCorner& a, const LodCorner& b, const LodCorner& c) {
-    if (!of_std::memcmp(&a, &b, 4) || !of_std::memcmp(&b, &c, 4) || !of_std::memcmp(&a, &c, 4))
-        return true;
-    // Rigid joints can separate in animation. Only eliminate collinear
-    // points if all three share their local coordinate system.
-    // Think of a cabinet door. It can line up with the frame until somebody opens it.
-    if (a.bone != b.bone || b.bone != c.bone)
-        return false;
-    int x = b.xyz[0] - a.xyz[0], y = b.xyz[1] - a.xyz[1], z = b.xyz[2] - a.xyz[2];
-    int u = c.xyz[0] - a.xyz[0], v = c.xyz[1] - a.xyz[1], w = c.xyz[2] - a.xyz[2];
-    return x * v == y * u && y * w == z * v && z * u == x * w;
-}
-void ExpandCorner(u8* out, const LodCorner& c) {
-    auto* pos = reinterpret_cast<float*>(out);
-    for (unsigned i = 0; i < 3; ++i)
-        pos[i] = lodCell * c.xyz[i];
-}
-OF_COMPACT u32 ReadIndex(u8* p, unsigned width) {
-    return width == 1 ? *p : *reinterpret_cast<u16*>(p);
-}
-// All runs are word-aligned and move toward the beginning. A forward
-// copy handles overlapping source and destination, including padding.
-OF_COMPACT u8* PackRun(u8* out, u8* src, u32 size) {
-    const u32 n = (size + 3) & ~3u;
-    if (out != src)
-        for (u32 i = 0; i < n; i += 4)
-            *reinterpret_cast<u32*>(out + i) = *reinterpret_cast<u32*>(src + i);
-    return out + n;
-}
-// Native compact interleave (e.g. int_hnw_bachinL) is UV float2,
-// signed byte XYZ, signed byte normal, optional joint, then padding.
-// Keep the slot order synchronized with the descriptors before binding.
-struct LodChannels {
-    u32 *pos, *uv, *normal, *joint;
-    OF_COMPACT bool CanPack(const u32* vb) const {
-        if (*vb != 0x40000002 || !uv || *pos != 0x40000001 || *uv != *pos || uv == pos ||
-            uv[1] != 4 || uv[9] != 0x1406 || uv[10] != 2 || uv[11] != 0x3f800000 || uv[12] != 12)
-            return false;
-        if (!normal)
-            return !joint && vb[10] == 2 && vb[9] == 20;
-        return vb[9] == 24 && vb[10] == (joint ? 4u : 3u) && *normal == *pos && normal[1] == 1 &&
-               normal[9] == 0x1400 && normal[10] == 3 && normal[12] == 20 &&
-               (!joint || *joint == *pos);
-    }
-    OF_COMPACT void Pack() const {
-        pos[1] = 4;
-        pos[10] = 2;
-        uv[1] = 0;
-        uv[9] = 0x1400;
-        uv[10] = 3;
-        uv[11] = __builtin_bit_cast(u32, lodCell);
-        uv[12] = 8;
-        if (normal)
-            normal[12] = 11;
-        if (joint)
-            joint[12] = 14;
-    }
-};
-OF_COMPACT u32 ReduceShape(u32* idx, u32* vb, void* heap, u32 bones, const LodChannels& channels,
-                           u16& packedVertices) {
-    auto* data = Relative(reinterpret_cast<u8*>(vb + 6));
-    auto* indices = Relative(reinterpret_cast<u8*>(idx + 3));
-    const u32 stride = vb[9], size = idx[2], width = idx[0] == 0x1401 ? 1 : 2;
-    if (stride < 12 || (stride & 3) || vb[5] % stride || !size || size % (3 * width))
-        return 0;
-    const u32 count = vb[5] / stride;
-    for (u32 i = 0; i < size; i += width)
-        if (ReadIndex(indices + i, width) >= count)
-            return 0;
-    auto* corners = static_cast<LodCorner*>(At<void* (*)(void*, u32, int)>(expAllocate)(
-        heap, (sizeof(LodCorner) + sizeof(u16)) * count, 4));
-    if (!corners)
-        return 0;
-    auto* map = reinterpret_cast<u16*>(corners + count);
-    auto release = At<void (*)(void*, void*)>(expFree);
-    for (u32 i = 0; i < count; ++i) {
-        const auto* vertex = data + i * stride;
-        corners[i].bone = bones ? vertex[stride - 1] : 0;
-        if ((bones && corners[i].bone >= bones) || !SnapCorner(corners[i], vertex)) {
-            release(heap, corners);
-            return 0;
-        }
-        map[i] = 0;
-    }
-    u32 keep = 0;
-    for (u32 i = 0; i < size; i += 3 * width) {
-        const auto a = ReadIndex(indices + i, width), b = ReadIndex(indices + i + width, width),
-                   c = ReadIndex(indices + i + 2 * width, width);
-        if (Collapsed(corners[a], corners[b], corners[c]))
-            continue;
-        map[a] = map[b] = map[c] = 1;
-        if (i != keep)
-            of_std::memcpy(indices + keep, indices + i, 3 * width);
-        keep += 3 * width;
-    }
-    // If the entire shape would vanish keep its original mesh. Never
-    // weld UV seams, normals or different joints at coincident positions.
-    const bool pack = channels.CanPack(vb);
-    if (keep && (pack || keep < size)) {
-        const u32 step = pack ? stride - 8 : stride;
-        u32 used = 0;
-        for (u32 n = 0; n < count; ++n)
-            if (map[n]) {
-                auto* out = data + used * step;
-                auto* src = data + n * stride;
-                if (pack) {
-                    // Copy in source order. All reads precede any overlapping write.
-                    PackRun(out, src + 12, 8);
-                    of_std::memcpy(out + 8, corners[n].xyz, 3);
-                    out[step - 1] = 0;
-                    if (channels.normal) {
-                        out[14] = 0;
-                        of_std::memcpy(out + 11, src + 20, bones ? 4 : 3);
-                    }
-                } else {
-                    PackRun(out, src, stride);
-                    ExpandCorner(out, corners[n]);
-                }
-                map[n] = used++;
-            }
-        for (u32 i = 0; i < keep; i += width) {
-            auto* p = indices + i;
-            const auto id = map[ReadIndex(p, width)];
-            if (width == 1)
-                *p = id;
-            else
-                *reinterpret_cast<u16*>(p) = id;
-        }
-        if (pack) {
-            channels.Pack();
-            packedVertices += used;
-        }
-        idx[2] = keep;
-        vb[9] = step;
-        vb[5] = used * step;
-    }
-    release(heap, corners);
-    return (size - idx[2]) / (3 * width);
-}
+#include "outdoor/internal.hpp"
+
+namespace furniture {
 struct LodFile {
     u8* raw;
     u32 dataEnd;
@@ -269,6 +102,137 @@ struct LodFile {
         return saved;
     }
 };
+
+// Private GeneralObj resource. Never edit a game actor's graphics file.
+// CGFX pointers are offsets relative to the pointer field itself.
+u8* Relative(u8* field) {
+    const auto rel = *reinterpret_cast<s32*>(field);
+    return rel ? field + rel : nullptr;
+}
+u8* ModelData(u8* raw) {
+    auto* dict = Relative(raw + 32);
+    return dict ? Relative(dict + 40) : nullptr;
+}
+bool SnapCorner(LodCorner& out, const u8* src) {
+    const auto* v = reinterpret_cast<const float*>(src);
+    for (unsigned axis = 0; axis < 3; ++axis) {
+        const float value = v[axis] * (1.f / lodCell);
+        if (!(value >= -128.f && value <= 127.f))
+            return false;
+        out.xyz[axis] = s8(of_std::lround(value));
+    }
+    return true;
+}
+OF_COMPACT bool Collapsed(const LodCorner& a, const LodCorner& b, const LodCorner& c) {
+    if (!of_std::memcmp(&a, &b, 4) || !of_std::memcmp(&b, &c, 4) || !of_std::memcmp(&a, &c, 4))
+        return true;
+    // Rigid joints can separate in animation. Only eliminate collinear
+    // points if all three share their local coordinate system.
+    // Think of a cabinet door. It can line up with the frame until somebody opens it.
+    if (a.bone != b.bone || b.bone != c.bone)
+        return false;
+    int x = b.xyz[0] - a.xyz[0], y = b.xyz[1] - a.xyz[1], z = b.xyz[2] - a.xyz[2];
+    int u = c.xyz[0] - a.xyz[0], v = c.xyz[1] - a.xyz[1], w = c.xyz[2] - a.xyz[2];
+    return x * v == y * u && y * w == z * v && z * u == x * w;
+}
+void ExpandCorner(u8* out, const LodCorner& c) {
+    auto* pos = reinterpret_cast<float*>(out);
+    for (unsigned i = 0; i < 3; ++i)
+        pos[i] = lodCell * c.xyz[i];
+}
+OF_COMPACT u32 ReadIndex(u8* p, unsigned width) {
+    return width == 1 ? *p : *reinterpret_cast<u16*>(p);
+}
+// All runs are word-aligned and move toward the beginning. A forward
+// copy handles overlapping source and destination, including padding.
+OF_COMPACT u8* PackRun(u8* out, u8* src, u32 size) {
+    const u32 n = (size + 3) & ~3u;
+    if (out != src)
+        for (u32 i = 0; i < n; i += 4)
+            *reinterpret_cast<u32*>(out + i) = *reinterpret_cast<u32*>(src + i);
+    return out + n;
+}
+OF_COMPACT u32 ReduceShape(u32* idx, u32* vb, void* heap, u32 bones, const LodChannels& channels,
+                           u16& packedVertices) {
+    auto* data = Relative(reinterpret_cast<u8*>(vb + 6));
+    auto* indices = Relative(reinterpret_cast<u8*>(idx + 3));
+    const u32 stride = vb[9], size = idx[2], width = idx[0] == 0x1401 ? 1 : 2;
+    if (stride < 12 || (stride & 3) || vb[5] % stride || !size || size % (3 * width))
+        return 0;
+    const u32 count = vb[5] / stride;
+    for (u32 i = 0; i < size; i += width)
+        if (ReadIndex(indices + i, width) >= count)
+            return 0;
+    auto* corners = static_cast<LodCorner*>(At<void* (*)(void*, u32, int)>(expAllocate)(
+        heap, (sizeof(LodCorner) + sizeof(u16)) * count, 4));
+    if (!corners)
+        return 0;
+    auto* map = reinterpret_cast<u16*>(corners + count);
+    auto release = At<void (*)(void*, void*)>(expFree);
+    for (u32 i = 0; i < count; ++i) {
+        const auto* vertex = data + i * stride;
+        corners[i].bone = bones ? vertex[stride - 1] : 0;
+        if ((bones && corners[i].bone >= bones) || !SnapCorner(corners[i], vertex)) {
+            release(heap, corners);
+            return 0;
+        }
+        map[i] = 0;
+    }
+    u32 keep = 0;
+    for (u32 i = 0; i < size; i += 3 * width) {
+        const auto a = ReadIndex(indices + i, width), b = ReadIndex(indices + i + width, width),
+                   c = ReadIndex(indices + i + 2 * width, width);
+        if (Collapsed(corners[a], corners[b], corners[c]))
+            continue;
+        map[a] = map[b] = map[c] = 1;
+        if (i != keep)
+            of_std::memcpy(indices + keep, indices + i, 3 * width);
+        keep += 3 * width;
+    }
+    // If the entire shape would vanish keep its original mesh. Never
+    // weld UV seams, normals or different joints at coincident positions.
+    const bool pack = channels.CanPack(vb);
+    if (keep && (pack || keep < size)) {
+        const u32 step = pack ? stride - 8 : stride;
+        u32 used = 0;
+        for (u32 n = 0; n < count; ++n)
+            if (map[n]) {
+                auto* out = data + used * step;
+                auto* src = data + n * stride;
+                if (pack) {
+                    // Copy in source order. All reads precede any overlapping write.
+                    PackRun(out, src + 12, 8);
+                    of_std::memcpy(out + 8, corners[n].xyz, 3);
+                    out[step - 1] = 0;
+                    if (channels.normal) {
+                        out[14] = 0;
+                        of_std::memcpy(out + 11, src + 20, bones ? 4 : 3);
+                    }
+                } else {
+                    PackRun(out, src, stride);
+                    ExpandCorner(out, corners[n]);
+                }
+                map[n] = used++;
+            }
+        for (u32 i = 0; i < keep; i += width) {
+            auto* p = indices + i;
+            const auto id = map[ReadIndex(p, width)];
+            if (width == 1)
+                *p = id;
+            else
+                *reinterpret_cast<u16*>(p) = id;
+        }
+        if (pack) {
+            channels.Pack();
+            packedVertices += used;
+        }
+        idx[2] = keep;
+        vb[9] = step;
+        vb[5] = used * step;
+    }
+    release(heap, corners);
+    return (size - idx[2]) / (3 * width);
+}
 OF_COMPACT void Simplify(u8* loader, ModelView& view) {
     auto* fields = reinterpret_cast<u32*>(loader);
     auto* file = reinterpret_cast<u32*>(fields[2]);
@@ -444,3 +408,4 @@ OF_COMPACT __attribute__((noinline)) void DrawPreviewImpl(u8* model, int scene) 
 void DrawPreview(u8* model, int scene) {
     DrawPreviewImpl(model, scene);
 }
+} // namespace furniture

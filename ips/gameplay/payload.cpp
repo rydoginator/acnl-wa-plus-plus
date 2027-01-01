@@ -11,7 +11,7 @@ extern "C" {
 __attribute__((section(".state.status"), used)) volatile u32 payload_status = 0;
 void OutdoorReservePools();
 constexpr u32 CaptureLayout = 148;
-// RAM-only boot and last menu snapshot. No SD access during early startup.
+// Early startup cannot depend on SD access.
 __attribute__((used, section(".state.status"))) volatile u32 ofBoot[26] = {0x4d52464f,
                                                                            CaptureLayout};
 using Init = void (*)();
@@ -31,7 +31,7 @@ const furniture_debug::Api of_debug_api = {furniture_debug::Magic,
 extern "C" __attribute__((section(".text.entry"), used)) void payload_entry() {
     if (payload_status)
         return;
-    // We're entering through a game hook, so we have to run our C++ initializers here.
+    // The game hook enters before the payload's C++ initializers have run.
     for (Init* init = __init_array_start; init != __init_array_end; ++init)
         (*init)();
     Trace("OF EXPAND OK\n");
@@ -52,7 +52,7 @@ extern "C" __attribute__((section(".text.entry"), used)) void payload_entry() {
         Trace("OF GAME HOOKS FAIL\n");
         return;
     }
-    // Only tell the rest of the mod we're ready once every hook is live.
+    // Publish readiness only after every hook is active.
     __atomic_store_n(&payload_status, 0x4f46524e, __ATOMIC_RELEASE);
     OutdoorReservePools();
     ofBoot[2] = 4;

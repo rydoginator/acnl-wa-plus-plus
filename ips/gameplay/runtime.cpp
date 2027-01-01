@@ -1,6 +1,31 @@
 #include "support.hpp"
 #include "native_fs.hpp"
 #include "trampoline_table.hpp"
+
+// Called once from HeapInit, before the high-level game file loader exists.
+// LayeredFS can expose the 3GX's replacement font even when the plugin has
+// not enlarged FontHeap yet. Use the existing FS session for metadata only.
+extern "C" __attribute__((target("thumb"))) u32 sizeMessageFontHeap(u32 requested) {
+    using namespace furniture::fs;
+    if (requested != 0xf0000 && requested != 0x145000)
+        return requested;
+    Archive sd;
+    if (static_cast<s32>(OpenArchive(9, sd)) < 0)
+        return requested;
+    static constexpr char path[] =
+        "/luma/titles/" OF_titlePath "/romfs/Font/Garden_msg_size16.bcfnt";
+    U32 file;
+    if (static_cast<s32>(OpenFile(sd, path, 1, file)) >= 0) {
+        U64 bytes;
+        FileSize(file, bytes); // native_fs returns zero bytes on failure
+        if (bytes == 0x15a160)
+            requested = 0x169000; // Vapecord's budget, also recognized by createGraphicsHeap
+        CloseFile(file);
+    }
+    CloseArchive(sd);
+    return requested;
+}
+
 extern "C" void* memcpy(void* d, const void* s, size_t length) {
     auto* a = (u8*)d;
     auto* b = (const u8*)s;

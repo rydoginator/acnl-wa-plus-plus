@@ -1,12 +1,9 @@
-// Source setting for loose tabletop icons only. Furniture uses its own yaw.
-constexpr bool rotateLooseIcons = false;
-inline u16 LooseYaw(const Placement& placement, s16 turnDelta = 0) {
-    return rotateLooseIcons ? u16((placement.rotation << 14) + turnDelta) : 0;
-}
+#include "outdoor/internal.hpp"
 
+namespace furniture {
 // GetMatrix already composes attached children through +60C. For a
 // detached child or a field model, apply only the table's live delta.
-s16 FollowTable(Center& pos, const Displayed& top, bool live = false) {
+s16 FollowTable(Center& pos, const Displayed& top, bool live) {
     if (!top.placed.layer)
         return 0;
     auto* base = AtUnit(top.placed.x, top.placed.z, nullptr, 0);
@@ -79,7 +76,7 @@ OF_COMPACT bool CarriedBy(const Displayed& top, const Displayed& base) {
 
 // Check the final acre totals together, including multi-tile objects.
 // The preflight and the eventual commit use exactly the same pose.
-OF_COMPACT bool CanCarry(const Displayed& base, int dx, int dz, int turn = 0) {
+OF_COMPACT bool CanCarry(const Displayed& base, int dx, int dz, int turn) {
     if (!LoadedTable(base))
         return true;
     Placement next = base.placed;
@@ -115,3 +112,4 @@ OF_COMPACT bool CanCarry(const Displayed& base, int dx, int dz, int turn = 0) {
     }
     return areas.size != 0;
 }
+} // namespace furniture

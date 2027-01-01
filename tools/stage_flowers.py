@@ -1,4 +1,4 @@
-"""Build personal LayeredFS flower meshes from the user's extracted RomFS."""
+"""Build LayeredFS flower meshes from an extracted RomFS."""
 from pathlib import Path
 import struct
 import argparse

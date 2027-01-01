@@ -1,3 +1,6 @@
+#include "outdoor/internal.hpp"
+
+namespace furniture {
 // Resource keys contain the full item flags. Power selects the visual
 // variant, while yaw, position, interaction and sound stay per placement.
 OF_COMPACT bool Distant(const Displayed& display) {
@@ -17,7 +20,7 @@ OF_COMPACT bool Distant(const Displayed& display) {
 OF_COMPACT bool PreviewLow(const Displayed& display) {
     return display.pressureLod || Distant(display);
 }
-OF_COMPACT ModelView* LookupView(const Displayed& display, bool returnLod = false) {
+OF_COMPACT ModelView* LookupView(const Displayed& display, bool returnLod) {
     const auto item = display.placed.item;
     // The camera can cross a detail boundary while the loader owns a
     // request. Give an uncovered placement its matching in-flight model
@@ -32,7 +35,7 @@ OF_COMPACT ModelView* LookupView(const Displayed& display, bool returnLod = fals
         }
     return pending;
 }
-// A matching item ID alone doesn't tell us the model finished loading or the lamp is on.
+// A ready model must also match the current power state.
 OF_COMPACT bool ReadyView(const Displayed& display) {
     if (!display.visual)
         return false;
@@ -40,27 +43,6 @@ OF_COMPACT bool ReadyView(const Displayed& display) {
     return !modelView.stopping && !modelView.proc[15] && modelView.lightingChecked &&
            modelView.power == display.power && modelView.key == display.placed.item;
 }
-// A completed resource and a new async read can progress together.
-// Keep only the best candidate for each in the existing placement pass.
-struct PreviewQueue {
-    Displayed *ready{}, *load{}, *urgent{};
-    OF_COMPACT void Consider(Displayed& display) {
-        if (display.rank == outside || display.previewRetry || display.previewRejected)
-            return;
-        if (ready && load && display.priority >= ready->priority &&
-            display.priority >= load->priority)
-            return;
-        if (ReadyView(display) && display.visual->resource->low == PreviewLow(display))
-            return;
-        auto* modelView = LookupView(display);
-        auto*& best = modelView ? ready : load;
-        if (best && best->priority <= display.priority)
-            return;
-        if (modelView ? (modelView->proc[14] == 1 && !modelView->proc[15])
-                      : PreviewName(display.placed.item) != nullptr)
-            best = &display;
-    }
-};
 OF_COMPACT void* ModelMemory(u32 bytes) {
     const u32 required = bytes + sizeof(ModelView) + previewOverhead;
     EnsureModelRoot(modelRootSize);
@@ -86,7 +68,7 @@ OF_COMPACT void PinView(Displayed& display) {
 // As in ACCF, reclaim only unused resources. Protect a ready model
 // awaiting its first attachment as well as every in-range dependent.
 // An urgent actor request cannot spend another placement's only draw.
-OF_COMPACT bool EvictUnused(const u8* area, u32 bytes = 0, void* parent = nullptr) {
+OF_COMPACT bool EvictUnused(const u8* area, u32 bytes, void* parent) {
     // StreamViews has already pinned every active owner. Only rescan
     // placements for pending attachments if there is a possible victim.
     bool candidate = false;
@@ -144,10 +126,6 @@ OF_COMPACT bool EvictUnused(const u8* area, u32 bytes = 0, void* parent = nullpt
     ++streamStats.evictions;
     return true;
 }
-// Keep the existing async load budget for unknown files. The file
-// starts at a 128-byte boundary, so a reload at a different heap base
-// can shift the archive and everything after it by at most 127 bytes.
-constexpr u32 gyroidWorkspace = 0xb000;
 OF_COMPACT u32 InitialModelBytes(const char* name) {
     return of_std::memcmp(name, "int_hnw_", 8) == 0 ? gyroidWorkspace : previewWorkspace;
 }
@@ -156,7 +134,7 @@ OF_COMPACT bool NeedsPreview(const Displayed& display) {
            (!display.actor &&
             (display.rank < 4096 || (display.rank >= modelOnly && display.rank != outside)));
 }
-OF_COMPACT bool StartResource(Displayed& display, bool demand, bool urgent = false) {
+OF_COMPACT bool StartResource(Displayed& display, bool demand, bool urgent) {
     const auto* name = PreviewName(display.placed.item);
     const auto* area = ShownArea();
     if (!name || !area)
@@ -184,10 +162,9 @@ OF_COMPACT bool StartResource(Displayed& display, bool demand, bool urgent = fal
     if (measured)
         bytes = of_std::min(bytes, 4u * hint.words + 128u);
     auto* parent = ModelMemory(bytes);
-    // On a tight heap, try one compact gyroid before evicting a visible
-    // model. The USA files top out at 0x4280. The captured native model
-    // and animation allocations used up to 0x13d4 beyond the file. Allow
-    // for a different 128-byte alignment, then round the workspace up.
+    // Before evicting a visible model, try a compact gyroid workspace.
+    // Budget 0x4280 for the archive, 0x13d4 for model and animation data,
+    // plus 128-byte alignment padding.
     if (!parent && demand && initial == gyroidWorkspace && !display.retryWide) {
         // The compact workspace holds the original archive plus binding
         // overhead. Only lower detail beyond the actor retention band.
@@ -357,7 +334,7 @@ OF_COMPACT bool AttachView(ModelView& modelView, Displayed& d) {
 }
 // Prewarm unseen keys only while there is spare memory. A speculative
 // load may never evict an active, pending or warm placement.
-OF_COMPACT void StreamViews(const PreviewQueue& queue, Displayed* preload = nullptr) {
+OF_COMPACT void StreamViews(const PreviewQueue& queue, Displayed* preload) {
     bool draining = false;
     unsigned pending = 0;
     for (auto head : resources)
@@ -443,3 +420,4 @@ OF_COMPACT void StreamViews(const PreviewQueue& queue, Displayed* preload = null
                 peer.previewRetry = retryTicks;
     }
 }
+} // namespace furniture

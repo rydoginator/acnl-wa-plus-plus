@@ -50,6 +50,8 @@ def bindings(profile, reference):
         "stockEnd": (layout["limit"] + 4095) & ~4095,
         "factoryCRC": profile["factoryCRC"],
         "musicBL": profile["musicBL"],
+        "furnitureInitialize": profile["townInit"]["original"],
+        "structureInitState": profile["townInit"]["structureState"],
         "titleLow": int(title[8:], 16),
         "sendAction": profile["sendAction"],
         "actionTableFlags": profile["actionTableFlags"],

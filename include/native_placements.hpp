@@ -13,7 +13,7 @@ constexpr uint8_t LooseTop = Tabletop | 0x20;
 inline uint8_t LoosePose(uint8_t yaw) {
     return LooseTop | (yaw & 3);
 }
-// Bells on a table still go back in your pockets as Bells. Keep the original item ID.
+// Preserve the original item ID when picking up Bells from a table.
 inline bool LooseRow(const Record& r) {
     return (r.rotation & 0xfc) == LooseTop;
 }
