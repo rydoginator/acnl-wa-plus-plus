@@ -11,6 +11,32 @@ fontHeapReturn:
     pop {r4,pc}
 .size fontHeapReturn,.-fontHeapReturn
 
+@ Both SystemTask callers save LR in their prologue. The new BL leaves
+@ their CMP flags intact and puts the optional HUD instruction in LR.
+@ Always replay the original BLNE before checking the message font.
+.global drawBeforeHud
+.type drawBeforeHud,%function
+drawBeforeHud:
+    push {r4,lr}
+    blne nativeTopDraw
+    ldr ip,=fontManager
+    ldr ip,[ip]
+    cmp ip,#0
+    beq 1f
+    ldrb r4,[ip,#0x1a1]    @ GetFont(0): FontData at +0x10, state at +0x191
+    cmp r4,#3
+    bne 1f
+    @ Load can finish even if SetResource failed. Check ResFont::resource.
+    ldr ip,[ip,#0x18c]     @ FontData + 0x178 + 4
+    cmp ip,#0
+    popne {r4,pc}
+1:
+    @ Skip only the optional hook slot. Native drawing and cleanup continue.
+    pop {r4,lr}
+    add pc,lr,#4
+.size drawBeforeHud,.-drawBeforeHud
+.ltorg
+
 #ifdef OF_USA_FONT_REPORT
 .global reportFontLoad
 .type reportFontLoad,%function

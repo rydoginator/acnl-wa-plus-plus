@@ -11,7 +11,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from tools import packed, regions
-from tools.ips import BASE, PBASE, PEND, branch, pack, require, run, symbols
+from tools.ips import BASE, PBASE, PEND, branch, decode_branch, pack, require, run, symbols
 
 ROOT = Path(__file__).resolve().parent
 GAME = ROOT / "ips/gameplay"
@@ -32,7 +32,7 @@ SOURCES = (
 NATIVE_CALLS = (
     "construct", "vsync", "input", "view", "plain", "header", "trigButton",
     "touchPane", "scrollStep", "heapAlloc", "fgModel", "oldRow", "splitInit", "splitLoad", "splitDtor", "gfxRead",
-    "makeChildHeap", "fontHeapSlot",
+    "makeChildHeap", "fontHeapSlot", "fontManager", "nativeTopDraw",
 )
 SETTINGS_HOOKS = {
     "menuTitle": "settingsTitle", "menuRow": "settingsRow", "menuTick": "settingsTick",
@@ -73,6 +73,19 @@ def prepare_profile(work, profile, reference):
             and memory["fontHeapSlot"] == sites["fwPointer"] + 0x2c0,
             "Unrecognized graphics or font heap initialization")
     sites.update(graphicsHeapCall=graphics_call, fontHeapSlot=memory["fontHeapSlot"])
+    # SystemTask draws each eye with CMP r0,#0 / BLNE / NOP / NOP.
+    # The first NOP is Vapecord's hook. Redirect only the preceding call.
+    hud = profile["topHud"]
+    left = hud["leftCall"]
+    right = left + 0xe4
+    draw = decode_branch(left, hud["leftOp"])
+    require(hud["leftOp"] >> 24 == hud["rightOp"] >> 24 == 0x1b and
+            draw == decode_branch(right, hud["rightOp"]) and
+            BASE <= left < right < draw < profile["layout"]["ro"] and
+            hud["fontManager"] == sites["fwPointer"] - 12,
+            "Unrecognized SystemTask draw or font manager")
+    sites.update(topLeftCall=left, topRightCall=right, nativeTopDraw=draw,
+                 fontManager=hud["fontManager"])
     sites.update(actionCommit=profile["actionCommit"], gripPermission=sites["blockedRoom"] - 0x350)
     names = [*reference["recipe"]["sites"], "uiHeapInit", "actionCommit", "gripPermission"]
     hook = dict(site="uiHeapInit", addr=ui, op=memory["uiOp"], gateway=packed.FIRST_GATE,
@@ -220,6 +233,8 @@ def emit_patch(tools, work, profile, reference, assets):
     site = profile["fontHeapReturn"]
     require(site % 4 == 0 and BASE < site < profile["layout"]["ro"], "Invalid font return")
     records.append((site - BASE, branch(site, addresses["fontHeapReturn"])))
+    for site in (sites["topLeftCall"], sites["topRightCall"]):
+        records.append((site - BASE, branch(site, addresses["drawBeforeHud"], True)))
     # Only the BsFtrMgr vtable's Initialize slot. Other UtlBase<Base>
     # subclasses, including the structure manager, keep their native dispatch.
     init = profile["townInit"]

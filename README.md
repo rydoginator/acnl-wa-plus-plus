@@ -48,6 +48,8 @@ Back up your save and close the game. Remove conflicting code patches and old ex
 1. Enable **Game patching** in Luma3DS.
 2. Copy the `luma` folder to the root of your SD card. Merge it with the existing `luma` folder if prompted.
 
+If you use [Vapecord 3.4.2](https://github.com/RedShyGuy/Vapecord-ACNL-Plugin/releases/tag/v3.4.2), follow its upgrade instructions for removing the old Vapecord font override. Keep the plugin enabled. Its loading indicator may appear later or finish before the message font is ready.
+
 ### Azahar
 
 1. In Azahar, open the **File** menu and select the option shown below to open your user folder.
@@ -100,17 +102,17 @@ These numbers are from the USA original update, title `0004000000086300`. The co
 
 ### How much code fits?
 
-**The normal USA main code area has 800 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
+**The normal USA main code area has 844 bytes left.** The Old 3DS startup budget is 224 KiB, split into 96 KiB for executable code and read-only data and 128 KiB for writable data. Hook gateways take the last 2 KiB of the executable area.
 
 | Area | Start address | Capacity in bytes | Used | Free |
 | --- | --- | ---: | ---: | ---: |
-| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 95,456 | 800 |
+| Main code, constants and debug descriptor | `0x00AFA000` | 96,256 | 95,412 | 844 |
 | Hook gateways and displaced instructions | `0x00B11800` | 2,048 | Reserved | â€” |
 | Initialized and zero-filled data | `0x00B12000` | 131,072 | 130,268 | 804 |
 | Census settings, screen hooks, heap setup and file access | `0x005D10F8` | 5,808 | 5,789 | 19 |
 | Flower reader and player model lookup | `0x002CB9E8` | 1,224 | 1,184 | 40 |
 
-The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 95,400 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,800 initialized bytes and 121,468 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
+The last two sections reuse separate functions in the game's executable. Their free bytes can't extend the main section. The main section contains 95,356 bytes of code and constants plus a 56-byte debug descriptor. Writable data consists of 8,800 initialized bytes and 121,468 bytes cleared at startup. Initialized data also has its own 12 KiB limit. Adding a large static array can exhaust writable space even if the code still fits.
 
 The separate game framework allocation is 32 KiB, up from 16 KiB. Each screen gets its own history so opening a menu cannot evict world poses. The top screen reserves four transform histories per model group for heads, face accessories, caps, helmets, custom hats and worn flowers. This keeps scenery from evicting the previous pose of a pair of glasses between draws. The allocation stays at 32 KiB even when both switches are off.
 

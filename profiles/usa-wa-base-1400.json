@@ -1964,5 +1964,6 @@
   "fontHeapReturn": 1180508,
   "visitMemory": {"rootSelect": 1165276, "uiCall": 6385352, "uiOp": 3959245761, "graphicsInitOp": 3942646612, "graphicsHeapOp": 3943130612, "fontHeapSlot": 9776264}
 ,"actionCommit":6607412,"sendAction":6042028,"actionTableFlags":8662048,
+  "topHud": {"leftCall": 1797524, "leftOp": 453350686, "rightOp": 453350629, "fontManager": 9775548},
   "layoutDraw": {"drawerCall": 3959274158, "paneCall": 3943272607, "uniformSite": 7586048}
 }
